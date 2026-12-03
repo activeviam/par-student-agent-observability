@@ -51,7 +51,7 @@ def _run() -> None:
             )
         with tracer.start_as_current_span("create data model"):
             cube = create_data_model(session)
-        run_sample_queries(cube, meter=meter)
+        #run_sample_queries(cube, meter=meter)
 
     _LOGGER.info("Session ready at %s (press Ctrl+C to stop).", session.url)
     session.wait()
