@@ -1,0 +1,9 @@
+# Question ouverte : plusieurs réponses sont acceptables (pas de type imposé, deux mesures possibles).
+id: viz-006
+prompt: "Montre-moi les ventes par magasin."
+tags: {category: viz, difficulty: 2, answerable: true, open_ended: true}
+expected:
+  behaviour: chart
+  measures: {any_of: [Amount.SUM, Quantity.SUM]}
+  levels: {any_of: [Shop]}
+repetitions: 3

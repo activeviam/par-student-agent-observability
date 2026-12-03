@@ -1,0 +1,9 @@
+id: viz-002
+prompt: "Montre le montant total par pays sous forme de colonnes."
+tags: {category: viz, difficulty: 1, answerable: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-clustered-column-chart, plotly-stacked-column-chart]
+  measures: {exact: [Amount.SUM]}
+  levels: {any_of: [Country]}
+repetitions: 3

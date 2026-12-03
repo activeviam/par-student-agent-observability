@@ -1,0 +1,9 @@
+id: viz-001
+prompt: "Fais un graphique en barres horizontales du montant moyen (Amount.MEAN) par produit."
+tags: {category: viz, difficulty: 1, answerable: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-clustered-bar-chart, plotly-stacked-bar-chart]
+  measures: {exact: [Amount.MEAN]}
+  levels: {any_of: [Product]}
+repetitions: 3

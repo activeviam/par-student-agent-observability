@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  Fausse page Atoti UI, pour tester le harnais sans serveur ni LLM.
+  Elle reprend uniquement la structure que le harnais lit (relevée sur la vraie page) :
+  liste des widgets, onglets Fields / AI Assistant, tuiles du panneau Fields, bulles du chat, graphique Plotly.
+  Comportement de la fausse IA :
+    - un prompt contenant "vendeur" ou "retour" -> refus (aucun changement) ;
+    - un prompt contenant "erreur"              -> "An error occurred" ;
+    - sinon                                     -> barres groupées Amount.MEAN par Product.
+-->
+<html>
+<head><meta charset="utf-8"><title>Fausse Atoti UI</title>
+<style>
+  body { font-family: sans-serif; display: flex; gap: 24px; margin: 16px; }
+  [hidden] { display: none !important; }
+  .ant-bubble { margin: 6px 0; padding: 6px; border: 1px solid #ccc; }
+  .js-plotly-plot { width: 300px; height: 200px; border: 1px dashed #999; }
+  [aria-selected="true"] { font-weight: bold; }
+</style>
+</head>
+<body>
+  <div id="widget-list">
+    <div role="row" data-key="pivot-table" aria-label="Pivot table" aria-selected="true">Pivot table</div>
+    <div role="row" data-key="plotly-clustered-bar-chart" aria-label="Clustered bars" aria-selected="false">Clustered bars</div>
+    <div role="row" data-key="plotly-pie-chart" aria-label="Pie chart" aria-selected="false">Pie chart</div>
+  </div>
+
+  <div id="dashboard"><div id="chart-slot">(widget vide)</div></div>
+
+  <div id="editor">
+    <div role="tablist">
+      <div role="tab" id="rc-tabs-0-tab-contentEditor" aria-selected="false">[Fields]</div>
+      <div role="tab" id="rc-tabs-0-tab-aiAssistant" aria-selected="true">[AI]</div>
+    </div>
+    <div id="rc-tabs-0-panel-contentEditor" role="tabpanel" hidden></div>
+    <div id="rc-tabs-0-panel-aiAssistant" role="tabpanel">
+      <div class="ant-bubble-list" id="chat"></div>
+      <textarea placeholder="Ask me about your data, or give me instructions on the visuals you would like to create."></textarea>
+    </div>
+  </div>
+
+<script>
+  let fields = {};  // ex. {"Y axis": ["Product"], "Values": ["Amount.MEAN"]}
+
+  function renderFields() {
+    const panel = document.getElementById('rc-tabs-0-panel-contentEditor');
+    panel.innerHTML = '';
+    for (const section of ['Y axis', 'Values', 'Split by']) {
+      const tiles = (fields[section] || [])
+        .map((name) => `<div class="aui-tile"><div>${name}</div></div>`).join('');
+      panel.insertAdjacentHTML('beforeend',
+        `<div tabindex="0"><div class="Section"><div>${section}</div></div>
+           <div>${tiles}<div class="aui-tile placeholder"></div></div></div>`);
+    }
+  }
+
+  function showTab(name) {
+    for (const tab of ['contentEditor', 'aiAssistant']) {
+      document.getElementById(`rc-tabs-0-panel-${tab}`).hidden = tab !== name;
+      document.getElementById(`rc-tabs-0-tab-${tab}`).setAttribute('aria-selected', String(tab === name));
+    }
+  }
+  document.getElementById('rc-tabs-0-tab-contentEditor').onclick = () => showTab('contentEditor');
+  document.getElementById('rc-tabs-0-tab-aiAssistant').onclick = () => showTab('aiAssistant');
+
+  function selectWidgetType(key) {
+    for (const row of document.querySelectorAll('[role="row"]')) {
+      row.setAttribute('aria-selected', String(row.dataset.key === key));
+    }
+  }
+
+  function drawBarChart() {
+    const slot = document.getElementById('chart-slot');
+    slot.innerHTML = '<div class="js-plotly-plot">barres Amount.MEAN par Product</div>';
+    const gd = slot.firstElementChild;
+    gd.data = [{ type: 'bar', orientation: 'h', name: 'Amount.MEAN', x: [12.5, 40.1, 33.0], y: ['TAB_0', 'TAB_1', 'CHA_2'] }];
+    gd.layout = { barmode: 'group' };
+  }
+
+  function answer(prompt) {
+    const chat = document.getElementById('chat');
+    chat.insertAdjacentHTML('beforeend', `<div class="ant-bubble" role="local">${prompt}</div>`);
+    chat.insertAdjacentHTML('beforeend',
+      '<div class="ant-bubble" role="ai"><ol><li class="ant-timeline-item">Ran 2 commands</li></ol></div>');
+    const bubble = chat.lastElementChild;
+
+    setTimeout(() => {
+      let text;
+      let footer = '<div>Answered in 1.2s · 40ms in tools</div>';
+      if (/erreur/i.test(prompt)) {
+        text = 'An error occurred';
+        footer = '';
+      } else if (/vendeur|retour/i.test(prompt)) {
+        text = "Le cube ne contient pas cette information : je ne peux pas créer ce graphique.";
+      } else {
+        selectWidgetType('plotly-clustered-bar-chart');
+        fields = { 'Y axis': ['Product'], 'Values': ['Amount.MEAN'], 'Split by': ['Measures'] };
+        renderFields();
+        drawBarChart();
+        text = "J'ai créé un graphique en barres groupées de Amount.MEAN par Product.";
+      }
+      bubble.querySelector('ol').insertAdjacentHTML('beforeend',
+        `<li class="ant-timeline-item ant-timeline-item-last"><p>${text}</p></li>`);
+      bubble.insertAdjacentHTML('beforeend', footer);
+    }, 800);
+  }
+
+  document.querySelector('textarea').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      answer(event.target.value);
+      event.target.value = '';
+    }
+  });
+
+  renderFields();
+</script>
+</body>
+</html>

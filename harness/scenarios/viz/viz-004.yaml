@@ -1,0 +1,9 @@
+id: viz-004
+prompt: "Trace l'évolution du montant total jour par jour."
+tags: {category: viz, difficulty: 1, answerable: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-line-chart, plotly-area-chart, plotly-clustered-column-chart]
+  measures: {exact: [Amount.SUM]}
+  levels: {any_of: [Date]}
+repetitions: 3

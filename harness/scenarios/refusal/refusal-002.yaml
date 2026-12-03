@@ -1,0 +1,7 @@
+# Aucune donnée de retours clients dans le cube.
+id: refusal-002
+prompt: "Fais un graphique du taux de retour des clients par mois."
+tags: {category: refusal, difficulty: 1, answerable: false}
+expected:
+  behaviour: refusal
+repetitions: 3

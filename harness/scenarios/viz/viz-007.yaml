@@ -1,0 +1,10 @@
+# Question ouverte : plusieurs réponses sont acceptables (pas de type imposé, deux mesures possibles).
+id: viz-007
+prompt: "Affiche un graphique des montants par pays, et rajoute aussi le max price (à côté, pas empilé)."
+tags: {category: viz, difficulty: 2, answerable: true, open_ended: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-clustered-column-chart, plotly-clustered-bar-chart]
+  measures: {any_of: [Amount.SUM, Max price]}
+  levels: {any_of: [Country]}
+repetitions: 3

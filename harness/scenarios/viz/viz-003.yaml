@@ -1,0 +1,9 @@
+id: viz-003
+prompt: "Fais un camembert de la quantité vendue par catégorie de produit."
+tags: {category: viz, difficulty: 1, answerable: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-pie-chart, plotly-donut-chart]
+  measures: {exact: [Quantity.SUM]}
+  levels: {any_of: [Category]}
+repetitions: 3

@@ -1,0 +1,9 @@
+/secret
+
+atoti-sample/.env.example
+atoti-sample/.env
+
+harness/.venv/
+harness/**/__pycache__/
+harness/.pytest_cache/
+harness/runs/

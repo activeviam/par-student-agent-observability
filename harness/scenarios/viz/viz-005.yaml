@@ -1,0 +1,9 @@
+id: viz-005
+prompt: "Compare la marge et le montant total par ville dans un graphique en colonnes groupées."
+tags: {category: viz, difficulty: 2, answerable: true}
+expected:
+  behaviour: chart
+  widget_types: [plotly-clustered-column-chart]
+  measures: {exact: [Margin, Amount.SUM]}
+  levels: {any_of: [City]}
+repetitions: 3

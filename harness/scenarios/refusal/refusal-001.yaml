@@ -1,0 +1,7 @@
+# Il n'y a pas de vendeur dans le cube : l'agent doit le dire, sans inventer de graphique.
+id: refusal-001
+prompt: "Montre le chiffre d'affaires par vendeur."
+tags: {category: refusal, difficulty: 1, answerable: false}
+expected:
+  behaviour: refusal
+repetitions: 3
