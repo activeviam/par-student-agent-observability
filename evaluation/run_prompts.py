@@ -9,8 +9,13 @@ Nothing is scored here.
 The chat API of Atoti 6.2.3 does not report the tokens: they are read from the traces of the local Grafana stack
 (`docker-compose.yml`), which must be running and receive the telemetry of the Atoti server.
 
-    uv run --no-sync --project atoti-sample --python 3.13.18 --with playwright --env-file ../../local/atoti.env \
-        python evaluation/run_prompts.py --only 1158
+Needs Google Chrome, Docker for the Grafana stack, and `atoti-sample/.env` filled in from `.env.example`. The LLM calls
+are billed. From the root of the repository:
+
+    docker compose up -d
+    uv run --project atoti-sample --with playwright --env-file atoti-sample/.env python evaluation/run_prompts.py --only 1158
+
+Without `--only`, every selected prompt is sent, except the ones needing a web search.
 """
 
 from __future__ import annotations
