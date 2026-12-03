@@ -1,0 +1,3 @@
+Canada is the largest contributor. It exported 23,987 of the 31,517 total metric tons, which is about 76.1%. Mexico is next at 5,408 (17.2%), then Guatemala at 1,726 (5.5%) and Hong Kong at 210 (0.7%). South Korea is the smallest at 186 (0.6%).
+
+I turned the widget into a pie chart titled "Share of Total Exports by Country (metric tons)". It slices Exports in metric tons by country, and its status check came back ok.
