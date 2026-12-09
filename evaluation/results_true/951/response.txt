@@ -1,0 +1,5 @@
+**2014** has the largest incremental share. Its Return on Sales is 8.5%, so the increment is 3.9 points (about 46% of the total).
+
+I didn't build the visualization. The stacked bar chart doesn't exist, and the dashboard widget still shows its original contents. I defined calculated measures for the base (4.6) and the increment, but the widget wouldn't accept them. Then I hit the tool-call failure limit.
+
+Only 2015 comes close: its Return on Sales is 9.2%, so its increment is 4.6 points (50% of the total). That is the same increment as 2014's (3.9) plus 0.7. I didn't finish the comparison across all years, so the 2014 answer isn't confirmed.

@@ -1,0 +1,78 @@
+{
+  "id": "1112",
+  "field": "Prompt Atoti",
+  "prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\n(the datatable is the \"Text2Vis\" cube)\n\n- A question:\nUsing the given data, perform a linear regression to predict P/E Ratio based on Return on Equity (ROE). After computing the standardized residuals, identify the CompanyID that has the largest positive deviation from the regression line, i.e., which company is the most significant outlier in terms of an unusually high P/E Ratio compared to its ROE?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Create a visualization of the result.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualization should include a title.",
+  "cube": {
+    "name": "Text2Vis",
+    "columns": [
+      "CompanyID",
+      "PERatio",
+      "ROE",
+      "MarketCap",
+      "DividendYield"
+    ],
+    "rows": 6
+  },
+  "started_at": "2026-12-02T18:33:08.423194+01:00",
+  "error": "RUN_ERROR 500: software.amazon.awssdk.services.bedrockruntime.model.AccessDeniedException: User: arn:aws:iam::662551157503:user/centrale_students is not authorized to perform: bedrock:InvokeModelWithResponseStream on resource: arn:aws:bedrock:eu-west-3:662551157503:inference-profile/eu.anthropic.claude-sonnet-5-5 with an explicit deny in an identity-based policy: arn:aws:iam::662551157503:policy/BedrockKillSwitch (Service: BedrockRuntime, Status Code: 403, Request ID: 1b0dd03e-d475-45d4-a33a-6a7ec68f3e9b) (SDK Attempt Count: 1)",
+  "duration_seconds": 2.464,
+  "duration_with_render_seconds": 6.899,
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "llm_calls": 1,
+    "llm_calls_without_usage": 1,
+    "models": [
+      "eu.anthropic.claude-sonnet-5-5"
+    ],
+    "cross_check_spring_ai": {
+      "input": 0,
+      "output": 0,
+      "llm_calls": 1
+    }
+  },
+  "tokens_error": "Lower bound: some LLM calls report no usage.",
+  "pages": [
+    {
+      "page": 1,
+      "displayed_at_end": true,
+      "screenshot": "render.png",
+      "stable": true,
+      "widgets": 1,
+      "empty_widgets": 1
+    }
+  ],
+  "dataset_row": {
+    "ID": "1112",
+    "Dataset Name": "LLM Generated",
+    "Table Data": "{\"CompanyID\": [1, 2, 3, 4, 5, 6], \"PERatio\": [15, 20, 10, 25, 18, 12], \"ROE\": [12, 15, 8, 20, 10, 9], \"MarketCap\": [50, 80, 120, 200, 30, 60], \"DividendYield\": [2.5, 1.8, 3.0, 1.2, 2.0, 2.8]}",
+    "Question": "Using the given data, perform a linear regression to predict P/E Ratio based on Return on Equity (ROE). After computing the standardized residuals, identify the CompanyID that has the largest positive deviation from the regression line, i.e., which company is the most significant outlier in terms of an unusually high P/E Ratio compared to its ROE?",
+    "Answer": "5",
+    "Visualization Code": "import matplotlib.pyplot as plt\nimport numpy as np\n\n# Data\nCompanyID = [1, 2, 3, 4, 5, 6]\nROE = [12, 15, 8, 20, 10, 9]\nPERatio = [15, 20, 10, 25, 18, 12]\n\n# Linear Regression\ncoefficients = np.polyfit(ROE, PERatio, 1)\npoly = np.poly1d(coefficients)\nregression_line = poly(ROE)\n\n# Compute residuals\nresiduals = [actual - predicted for actual, predicted in zip(PERatio, regression_line)]\nstd_residual = np.std(residuals, ddof=2)\nstandardized_residuals = [residual / std_residual for residual in residuals]\n\n# Identify the outlier\nmax_std_residual = max(standardized_residuals)\nindex_of_outlier = standardized_residuals.index(max_std_residual)\noutlier_ROE = ROE[index_of_outlier]\noutlier_PERatio = PERatio[index_of_outlier]\noutlier_ID = CompanyID[index_of_outlier]\n\n# Plot\nplt.scatter(ROE, PERatio, color='blue')\nplt.plot(ROE, regression_line, color='red', linestyle='--', label='Regression Line')\n\n# Annotate the outlier\nplt.scatter([outlier_ROE], [outlier_PERatio], color='orange', edgecolors='black', s=100, label=f'Outlier CompanyID {outlier_ID}')\nplt.annotate(f'CompanyID {outlier_ID}', xy=(outlier_ROE, outlier_PERatio), xytext=(outlier_ROE + 0.5, outlier_PERatio + 0.5),\n             arrowprops=dict(facecolor='black', arrowstyle='->'))\n\nplt.xlabel('Return on Equity (%)')\nplt.ylabel('Price-to-Earnings Ratio')\nplt.title('P/E Ratio vs ROE')\nplt.legend()\nplt.grid(True)\nplt.show()",
+    "Summary": "After performing linear regression to predict P/E Ratio based on ROE, CompanyID 5 shows the largest positive standardized residual, indicating it has a significantly higher P/E Ratio than expected from its ROE. This makes CompanyID 5 the most significant outlier in the dataset.",
+    "Chart Type": "Scatter",
+    "X-Axis Label": "Return on Equity (%)",
+    "Y-Axis Label": "Price-to-Earnings Ratio",
+    "set": "test1",
+    "domain": "finance",
+    "complexity": "extra hard",
+    "High-Level Category": "Analytical",
+    "Low-Level Category": "Outlier Detection",
+    "real_data": "0",
+    "conversational": "0",
+    "web_data": "0",
+    "multichart": "0",
+    "open_ended": "0",
+    "unanswerable": "0",
+    "singlechart": "1",
+    "closed_ended": "1",
+    "Prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\n{\"CompanyID\": [1, 2, 3, 4, 5, 6], \"PERatio\": [15, 20, 10, 25, 18, 12], \"ROE\": [12, 15, 8, 20, 10, 9], \"MarketCap\": [50, 80, 120, 200, 30, 60], \"DividendYield\": [2.5, 1.8, 3.0, 1.2, 2.0, 2.8]}\n\n- A question:\nUsing the given data, perform a linear regression to predict P/E Ratio based on Return on Equity (ROE). After computing the standardized residuals, identify the CompanyID that has the largest positive deviation from the regression line, i.e., which company is the most significant outlier in terms of an unusually high P/E Ratio compared to its ROE?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Generate Python code that visualizes the result using **matplotlib only**.\n\nReturn your response strictly in the following JSON format **without any extra explanation**:\n\n{\n  \"answer\": \"<short answer>\",\n  \"code\": \"<matplotlib code for visualization>\"\n}\n\nThe code should be complete, include axis labels and a title, and work without modification.",
+    "Prompt Atoti": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\n{\"CompanyID\": [1, 2, 3, 4, 5, 6], \"PERatio\": [15, 20, 10, 25, 18, 12], \"ROE\": [12, 15, 8, 20, 10, 9], \"MarketCap\": [50, 80, 120, 200, 30, 60], \"DividendYield\": [2.5, 1.8, 3.0, 1.2, 2.0, 2.8]}\n\n- A question:\nUsing the given data, perform a linear regression to predict P/E Ratio based on Return on Equity (ROE). After computing the standardized residuals, identify the CompanyID that has the largest positive deviation from the regression line, i.e., which company is the most significant outlier in terms of an unusually high P/E Ratio compared to its ROE?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Create a visualization of the result.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualization should include a title."
+  },
+  "displayed_chat": "You are a data science assistant. Given the following: - A datatable: (the datatable is the \"Text2Vis\" cube) - A question: Using the given data, perform a linear regression to predict P/E Ratio based on Return on Equity (ROE). After computing the standardized residuals, identify the CompanyID that has the largest positive deviation from the regression line, i.e., which company is the most significant outlier in terms of an unusually high P/E Ratio compared to its ROE? Please: 1. Carefully analyze the datatable and think step by step to answer the question. 2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas). 3. Create a visualization of the result. Return only the answer, **without any extra explanation**. The visualization should include a title.\n\nAn error occurred\n\nAlways verify answers, as AI can make mistakes.\nDisclaimer.",
+  "conversation_id": "conversation-1d8655b0-03b6-4027-8543-b3ae2eb42321",
+  "tool_calls": [],
+  "runs": 1,
+  "finished": true
+}

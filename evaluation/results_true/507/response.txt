@@ -1,0 +1,3 @@
+Energy: 10.91%, Technology: 20.00%. The cube has no sub-sector data, so these figures are the whole Energy and Technology sectors, out of 275 IPOs. Technology's share is about 9.1 percentage points higher.
+
+I couldn't add a chart title because none of my tools can set one. The page now has a column chart of Number of IPOs by sector.

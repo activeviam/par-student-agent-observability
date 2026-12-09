@@ -1,0 +1,84 @@
+{
+  "id": "1960",
+  "field": "Prompt Atoti",
+  "prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\n(the datatable is the \"Text2Vis\" cube)\n\n- A question:\nAnalyze the loan to deposit ratio data from FY2012 to FY2020, calculate the year-over-year percentage change for each fiscal year, and identify which fiscal year experienced the largest negative percentage change. What was the percentage change in that year?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number or one word).\n3. If needed, create **multiple visualizations** to fully represent the answer.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualizations should use meaningful titles.",
+  "cube": {
+    "name": "Text2Vis",
+    "columns": [
+      "Characteristic",
+      "Loan to deposit ratio (%)"
+    ],
+    "rows": 9
+  },
+  "started_at": "2026-12-02T18:33:50.133653+01:00",
+  "error": "RUN_ERROR 500: software.amazon.awssdk.services.bedrockruntime.model.AccessDeniedException: User: arn:aws:iam::662551157503:user/centrale_students is not authorized to perform: bedrock:InvokeModelWithResponseStream on resource: arn:aws:bedrock:eu-west-3:662551157503:inference-profile/eu.anthropic.claude-sonnet-5-5 with an explicit deny in an identity-based policy: arn:aws:iam::662551157503:policy/BedrockKillSwitch (Service: BedrockRuntime, Status Code: 403, Request ID: de83efe6-2cdc-44ea-8cfd-e5cefc896eb8) (SDK Attempt Count: 1)",
+  "duration_seconds": 3.748,
+  "duration_with_render_seconds": 8.183,
+  "tokens": {
+    "input": 3014,
+    "output": 142,
+    "total": 3156,
+    "llm_calls": 2,
+    "llm_calls_without_usage": 1,
+    "models": [
+      "eu.anthropic.claude-sonnet-5-5"
+    ],
+    "cross_check_spring_ai": {
+      "input": 3014,
+      "output": 142,
+      "llm_calls": 2
+    }
+  },
+  "tokens_error": "Lower bound: some LLM calls report no usage.",
+  "pages": [
+    {
+      "page": 1,
+      "displayed_at_end": true,
+      "screenshot": "render.png",
+      "stable": true,
+      "widgets": 1,
+      "empty_widgets": 1
+    }
+  ],
+  "dataset_row": {
+    "ID": "1960",
+    "Dataset Name": "two_col_43534.csv",
+    "Table Data": "Characteristic, Loan to deposit ratio\nFY 2020, 68.2%\nFY 2019, 69.43%\nFY 2018, 68.96%\nFY 2017, 68.78%\nFY 2016, 74.63%\nFY 2015, 76.12%\nFY 2014, 77.42%\nFY 2013, 77.85%\nFY 2012, 75.14%",
+    "Question": "Analyze the loan to deposit ratio data from FY2012 to FY2020, calculate the year-over-year percentage change for each fiscal year, and identify which fiscal year experienced the largest negative percentage change. What was the percentage change in that year?",
+    "Answer": "-0.0784",
+    "Visualization Code": "import matplotlib.pyplot as plt\n\n# Data\nyears = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020]\nloan_to_deposit_ratio = [75.14, 77.85, 77.42, 76.12, 74.63, 68.78, 68.96, 69.43, 68.2]\n\n# Calculate year-over-year percentage change\nyoy_change = []\nfor i in range(1, len(loan_to_deposit_ratio)):\n    prev = loan_to_deposit_ratio[i - 1]\n    current = loan_to_deposit_ratio[i]\n    pct_change = ((current - prev) / prev) * 100\n    yoy_change.append(pct_change)\n\n# Years corresponding to year-over-year changes\nyoy_years = years[1:]\n\n# Identify the year with the largest negative percentage change\nlargest_negative_change = min(yoy_change)\nindex_of_largest_negative = yoy_change.index(largest_negative_change)\nyear_of_largest_negative = yoy_years[index_of_largest_negative]\n\n# Create subplots\nfig, ax = plt.subplots(2, 1, figsize=(10, 8))\n\n# Plot loan to deposit ratio over time\nax[0].plot(years, loan_to_deposit_ratio, marker='o')\nax[0].set_title('Loan to Deposit Ratio Over Time')\nax[0].set_xlabel('Fiscal Year')\nax[0].set_ylabel('Loan to Deposit Ratio (%)')\nax[0].grid(True)\n\n# Annotate the largest decline on the plot\nax[0].annotate('Sharp Decline',\n               xy=(year_of_largest_negative, loan_to_deposit_ratio[index_of_largest_negative + 1]),\n               xytext=(year_of_largest_negative, loan_to_deposit_ratio[index_of_largest_negative + 1] + 5),\n               arrowprops=dict(facecolor='red', shrink=0.05),\n               horizontalalignment='center')\n\n# Plot year-over-year percentage change\nax[1].bar(yoy_years, yoy_change, color='skyblue')\nax[1].set_title('Year-over-Year Percentage Change')\nax[1].set_xlabel('Fiscal Year')\nax[1].set_ylabel('Percentage Change (%)')\nax[1].grid(True)\n\n# Highlight the largest negative change\nax[1].bar(year_of_largest_negative, largest_negative_change, color='red')\nax[1].annotate(f'Largest Decline: {largest_negative_change:.2f}%',\n               xy=(year_of_largest_negative, largest_negative_change),\n               xytext=(year_of_largest_negative, largest_negative_change - 5),\n               arrowprops=dict(facecolor='red', shrink=0.05),\n               horizontalalignment='center')\n\nplt.tight_layout()\nplt.show()",
+    "Summary": "The loan to deposit ratio showed significant fluctuations over the period from FY2012 to FY2020. The largest negative year-over-year percentage change occurred from FY2016 to FY2017, with a decrease of 7.83%, indicating a substantial decline in the ratio during that year.",
+    "Chart Type": "Subplot",
+    "X-Axis Label": "Fiscal Year",
+    "Y-Axis Label": "Loan to Deposit Ratio (%)",
+    "set": "test1",
+    "domain": "finance",
+    "complexity": "extra hard",
+    "High-Level Category": "Analytical",
+    "Low-Level Category": "Deviation Analysis",
+    "real_data": "1",
+    "conversational": "0",
+    "web_data": "0",
+    "multichart": "1",
+    "open_ended": "0",
+    "unanswerable": "0",
+    "singlechart": "0",
+    "closed_ended": "1",
+    "Prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\nCharacteristic, Loan to deposit ratio\nFY 2020, 68.2%\nFY 2019, 69.43%\nFY 2018, 68.96%\nFY 2017, 68.78%\nFY 2016, 74.63%\nFY 2015, 76.12%\nFY 2014, 77.42%\nFY 2013, 77.85%\nFY 2012, 75.14%\n\n- A question:\nAnalyze the loan to deposit ratio data from FY2012 to FY2020, calculate the year-over-year percentage change for each fiscal year, and identify which fiscal year experienced the largest negative percentage change. What was the percentage change in that year?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number or one word).\n3. If needed, create **multiple matplotlib visualizations** (e.g., subplots or separate figures) to fully represent the answer.\n4. Use **matplotlib only** for all visualizations.\n\nReturn your response strictly in the following JSON format **without any extra explanation**:\n\n{\n  \"answer\": \"<short answer>\",\n  \"code\": \"<matplotlib code for one or more charts>\"\n}\n\nThe code should be complete, use meaningful axis labels and titles, and work without modification.",
+    "Prompt Atoti": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\nCharacteristic, Loan to deposit ratio\nFY 2020, 68.2%\nFY 2019, 69.43%\nFY 2018, 68.96%\nFY 2017, 68.78%\nFY 2016, 74.63%\nFY 2015, 76.12%\nFY 2014, 77.42%\nFY 2013, 77.85%\nFY 2012, 75.14%\n\n- A question:\nAnalyze the loan to deposit ratio data from FY2012 to FY2020, calculate the year-over-year percentage change for each fiscal year, and identify which fiscal year experienced the largest negative percentage change. What was the percentage change in that year?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number or one word).\n3. If needed, create **multiple visualizations** to fully represent the answer.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualizations should use meaningful titles."
+  },
+  "displayed_chat": "You are a data science assistant. Given the following: - A datatable: (the datatable is the \"Text2Vis\" cube) - A question: Analyze the loan to deposit ratio data from FY2012 to FY2020, calculate the year-over-year percentage change for each fiscal year, and identify which fiscal year experienced the largest negative percentage change. What was the percentage change in that year? Please: 1. Carefully analyze the datatable and think step by step to answer the question. 2. Provide the answer in the shortest possible form (e.g., a number or one word). 3. If needed, create **multiple visualizations** to fully represent the answer. Return only the answer, **without any extra explanation**. The visualizations should use meaningful titles.\nRan 2 commands\n161ms\n\nAn error occurred\n\nAlways verify answers, as AI can make mistakes.\nDisclaimer.",
+  "conversation_id": "conversation-0c7f382b-b810-4c1d-a206-b23fd90bce43",
+  "tool_calls": [
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"list cube hierarchies levels measures\"}"
+    },
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"query cube data members\"}"
+    }
+  ],
+  "runs": 1,
+  "finished": true
+}

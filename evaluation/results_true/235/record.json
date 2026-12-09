@@ -1,0 +1,132 @@
+{
+  "id": "235",
+  "field": "Prompt Atoti",
+  "prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\n(the datatable is the \"Text2Vis\" cube)\n\n- A question:\nBy calculating the total provider revenue contributed by companies headquartered in New York State and comparing it to the cumulative revenue of all listed companies, what percentage (rounded to the nearest whole number) of the total revenue is contributed by New York State companies?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Create a visualization of the result.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualization should include a title.",
+  "cube": {
+    "name": "Text2Vis",
+    "columns": [
+      "Characteristic",
+      "Total provider revenue in million U.S. dollars"
+    ],
+    "rows": 15
+  },
+  "started_at": "2026-12-02T18:31:57.500621+01:00",
+  "error": null,
+  "duration_seconds": 29.786,
+  "duration_with_render_seconds": 34.297,
+  "tokens": {
+    "input": 172351,
+    "output": 2879,
+    "total": 175230,
+    "llm_calls": 11,
+    "llm_calls_without_usage": 0,
+    "models": [
+      "eu.anthropic.claude-sonnet-5-5"
+    ],
+    "cross_check_spring_ai": {
+      "input": 172351,
+      "output": 2879,
+      "llm_calls": 11
+    }
+  },
+  "tokens_error": null,
+  "pages": [
+    {
+      "page": 1,
+      "displayed_at_end": true,
+      "screenshot": "render.png",
+      "stable": true,
+      "widgets": 1,
+      "empty_widgets": 1
+    }
+  ],
+  "dataset_row": {
+    "ID": "235",
+    "Dataset Name": "two_col_102848.csv",
+    "Table Data": "Characteristic, Total provider revenue in million U.S. dollars\nDeloitte Consulting (New York), 830.0\nAdvisory Board Co. (Washington), 520.6\nHuron Healthcare (Chicago), 398.1\nNavigant (Chicago), 253.4\nAccenture (Chicago), 250.2\nBooz Allen Hamilton (McLean, Va.), 197.9\nFTI Consulting (Washington), 192.8\nErnst & Young (New York), 160.8\nKPMG (New York), 109.0\nQuorum Health Resources (Brentwood, Tenn.), 104.8\nCroe Horwath (Chicago), 97.9\nCTG Health Solutions (Buffalo, N.Y.), 89.7\nPerficient (St. Louis), 81.7\nAlvarez & Marsal Healthcare Industry Group (New York), 73.6\nBeacon Partners (Weymouth, Mass.), 59.2",
+    "Question": "By calculating the total provider revenue contributed by companies headquartered in New York State and comparing it to the cumulative revenue of all listed companies, what percentage (rounded to the nearest whole number) of the total revenue is contributed by New York State companies?",
+    "Answer": "37",
+    "Visualization Code": "import matplotlib.pyplot as plt\nimport squarify\nimport pandas as pd\n\n# Data\ncompanies = ['Deloitte Consulting', 'Advisory Board Co.', 'Huron Healthcare', 'Navigant', 'Accenture', \n             'Booz Allen Hamilton', 'FTI Consulting', 'Ernst & Young', 'KPMG', 'Quorum Health Resources', \n             'Crowe Horwath', 'CTG Health Solutions', 'Perficient', 'Alvarez & Marsal Healthcare Industry Group', \n             'Beacon Partners']\n\nrevenues = [830.0, 520.6, 398.1, 253.4, 250.2, 197.9, 192.8, 160.8, 109.0, 104.8, 97.9, 89.7, 81.7, 73.6, 59.2]\n\nstates = ['New York', 'Washington D.C.', 'Illinois', 'Illinois', 'Illinois', 'Virginia', 'Washington D.C.', 'New York', 'New York', 'Tennessee', 'Illinois', 'New York', 'Missouri', 'New York', 'Massachusetts']\n\n# Create a DataFrame\ndata = pd.DataFrame({'Company': companies, 'Revenue': revenues, 'State': states})\n\n# Calculate total revenue\ntotal_revenue = data['Revenue'].sum()\n\n# Calculate New York State total revenue\nny_revenue = data[data['State'] == 'New York']['Revenue'].sum()\n\n# Calculate percentage\nny_percentage = round((ny_revenue / total_revenue) * 100)\n\n# Prepare labels\nlabels = data['Company'] + '\n$' + data['Revenue'].astype(str) + 'M'\n\n# Colors\nnorm = plt.Normalize(vmin=min(data['Revenue']), vmax=max(data['Revenue']))\ncolors = [plt.cm.Blues(norm(value)) for value in data['Revenue']]\n\n# Plot Treemap\nplt.figure(figsize=(12, 6))\nsquarify.plot(sizes=data['Revenue'], label=labels, color=colors, alpha=0.8)\nplt.title('Treemap of Provider Revenues by Company')\nplt.axis('off')\n\n# Annotate key insight\nplt.annotate(f'New York State contributes {ny_percentage}% of total revenue', xy=(0.5, 0.95), xycoords='axes fraction', ha='center', fontsize=12, color='red')\n\nplt.show()",
+    "Summary": "To find the percentage of total revenue contributed by New York State companies, first sum the revenues of companies headquartered in New York State, which amounts to $1,263.1 million. Then, sum the revenues of all listed companies, totaling $3,419.7 million. Dividing New York's total by the overall total and multiplying by 100 gives approximately 37%. The treemap visualization highlights this proportion by displaying each company's revenue size relative to others, with New York State companies collectively occupying a significant portion of the chart.",
+    "Chart Type": "Treemap",
+    "X-Axis Label": "",
+    "Y-Axis Label": "",
+    "set": "test1",
+    "domain": "finance",
+    "complexity": "extra hard",
+    "High-Level Category": "Analytical",
+    "Low-Level Category": "Comparison Analysis",
+    "real_data": "1",
+    "conversational": "0",
+    "web_data": "0",
+    "multichart": "0",
+    "open_ended": "0",
+    "unanswerable": "0",
+    "singlechart": "1",
+    "closed_ended": "1",
+    "Prompt": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\nCharacteristic, Total provider revenue in million U.S. dollars\nDeloitte Consulting (New York), 830.0\nAdvisory Board Co. (Washington), 520.6\nHuron Healthcare (Chicago), 398.1\nNavigant (Chicago), 253.4\nAccenture (Chicago), 250.2\nBooz Allen Hamilton (McLean, Va.), 197.9\nFTI Consulting (Washington), 192.8\nErnst & Young (New York), 160.8\nKPMG (New York), 109.0\nQuorum Health Resources (Brentwood, Tenn.), 104.8\nCroe Horwath (Chicago), 97.9\nCTG Health Solutions (Buffalo, N.Y.), 89.7\nPerficient (St. Louis), 81.7\nAlvarez & Marsal Healthcare Industry Group (New York), 73.6\nBeacon Partners (Weymouth, Mass.), 59.2\n\n- A question:\nBy calculating the total provider revenue contributed by companies headquartered in New York State and comparing it to the cumulative revenue of all listed companies, what percentage (rounded to the nearest whole number) of the total revenue is contributed by New York State companies?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Generate Python code that visualizes the result using **matplotlib only**.\n\nReturn your response strictly in the following JSON format **without any extra explanation**:\n\n{\n  \"answer\": \"<short answer>\",\n  \"code\": \"<matplotlib code for visualization>\"\n}\n\nThe code should be complete, include axis labels and a title, and work without modification.",
+    "Prompt Atoti": "You are a data science assistant.\n\nGiven the following:\n- A datatable:\nCharacteristic, Total provider revenue in million U.S. dollars\nDeloitte Consulting (New York), 830.0\nAdvisory Board Co. (Washington), 520.6\nHuron Healthcare (Chicago), 398.1\nNavigant (Chicago), 253.4\nAccenture (Chicago), 250.2\nBooz Allen Hamilton (McLean, Va.), 197.9\nFTI Consulting (Washington), 192.8\nErnst & Young (New York), 160.8\nKPMG (New York), 109.0\nQuorum Health Resources (Brentwood, Tenn.), 104.8\nCroe Horwath (Chicago), 97.9\nCTG Health Solutions (Buffalo, N.Y.), 89.7\nPerficient (St. Louis), 81.7\nAlvarez & Marsal Healthcare Industry Group (New York), 73.6\nBeacon Partners (Weymouth, Mass.), 59.2\n\n- A question:\nBy calculating the total provider revenue contributed by companies headquartered in New York State and comparing it to the cumulative revenue of all listed companies, what percentage (rounded to the nearest whole number) of the total revenue is contributed by New York State companies?\n\nPlease:\n1. Carefully analyze the datatable and think step by step to answer the question.\n2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas).\n3. Create a visualization of the result.\n\nReturn only the answer, **without any extra explanation**.\n\nThe visualization should include a title."
+  },
+  "displayed_chat": "You are a data science assistant. Given the following: - A datatable: (the datatable is the \"Text2Vis\" cube) - A question: By calculating the total provider revenue contributed by companies headquartered in New York State and comparing it to the cumulative revenue of all listed companies, what percentage (rounded to the nearest whole number) of the total revenue is contributed by New York State companies? Please: 1. Carefully analyze the datatable and think step by step to answer the question. 2. Provide the answer in the shortest possible form (e.g., a number, a word, or a short list of words or numbers separated by commas). 3. Create a visualization of the result. Return only the answer, **without any extra explanation**. The visualization should include a title.\nRan 14 commands\n2s\n\n37\n\nAnswered in 29.6s · 2s in tools\nAlways verify answers, as AI can make mistakes.\nDisclaimer.",
+  "conversation_id": "conversation-c5cf6878-4e35-4a02-a7d2-60b9c51a638c",
+  "tool_calls": [
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"get cube schema hierarchies levels measures\"}"
+    },
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"query cube data MDX\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"part\":\"CUBE_CONTEXT\",\"cubeName\":\"Text2Vis\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"part\":\"DIMENSIONS\",\"cubeName\":\"Text2Vis\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"cubeName\":\"Text2Vis\",\"part\":\"LEVELS\",\"dimension\":\"Text2Vis\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"cubeName\":\"Text2Vis\",\"part\":\"MEASURE_FOLDERS\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"cubeName\":\"Text2Vis\",\"part\":\"MEASURES\",\"folder\":\"rootFolder\"}"
+    },
+    {
+      "name": "discoverCube",
+      "arguments": "{\"cubeName\":\"Text2Vis\",\"part\":\"MEMBERS\",\"level\":{\"dim\":\"Text2Vis\",\"hier\":\"Characteristic\",\"lvl\":\"Characteristic\"}}"
+    },
+    {
+      "name": "runMdxQuery",
+      "arguments": "{\"mdx\":\"SELECT [Measures].[Total provider revenue in million U.S. dollars] ON COLUMNS, [Text2Vis].[Characteristic].[Characteristic].Members ON ROWS FROM [Text2Vis]\"}"
+    },
+    {
+      "name": "switchWidget",
+      "arguments": "{\"widgets\":[{\"pageKey\":\"p-0\",\"leafKey\":\"0\",\"targetWidgetPluginKey\":\"plotly-pie-chart\"}]}"
+    },
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"set widget fields title\"}"
+    },
+    {
+      "name": "toolSearchTool",
+      "arguments": "{\"query\":\"setWidgetFields map fields to widget attributes\"}"
+    },
+    {
+      "name": "renameWidget",
+      "arguments": "{\"pageKey\":\"p-0\",\"leafKey\":\"0\",\"newName\":\"Provider Revenue Share by Company (New York State = 37%)\"}"
+    },
+    {
+      "name": "getWidgetStatus",
+      "arguments": "{}"
+    }
+  ],
+  "runs": 1,
+  "finished": true
+}
