@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -34,7 +34,7 @@ wheels = [
 
 [[package]]
 name = "atoti"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-client" },
@@ -42,7 +42,7 @@ dependencies = [
     { name = "jdk4py" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti/6.2.3/atoti-6.2.3-py3-none-any.whl", hash = "sha256:65d7fd430e7c451c3cee7771c8092ea12edddaa8d02541934e64f3605b949ac9" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti/6.2.4/atoti-6.2.4-py3-none-any.whl", hash = "sha256:0657c5788fb7096fa42316a4f58aae326c07240000bbffda4e7073a0c87455c4" },
 ]
 
 [package.optional-dependencies]
@@ -57,7 +57,7 @@ observability = [
 
 [[package]]
 name = "atoti-client"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-core" },
@@ -70,24 +70,24 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client/6.2.3/atoti_client-6.2.3-py3-none-any.whl", hash = "sha256:60584856ccfdcd0f14933b2a35b91db2677b275418bddcb0cb7fc6c425e11477" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client/6.2.4/atoti_client-6.2.4-py3-none-any.whl", hash = "sha256:7a69a65872cd39817e919f20479eef18424d556a6df04ecee903d7d7c49fcd1c" },
 ]
 
 [[package]]
 name = "atoti-client-ai"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-client" },
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-ai/6.2.3/atoti_client_ai-6.2.3-py3-none-any.whl", hash = "sha256:ff5fa349f99d9bf38cf7dcd96bbc032667ce8a28112f465b812ef9e11efe50dd" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-ai/6.2.4/atoti_client_ai-6.2.4-py3-none-any.whl", hash = "sha256:1f101dd4564056e138d4a591668afd29d87b44dec1e98d72898b9fde5f098b7e" },
 ]
 
 [[package]]
 name = "atoti-client-ai-amazon-bedrock"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-client" },
@@ -96,12 +96,12 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-ai-amazon-bedrock/6.2.3/atoti_client_ai_amazon_bedrock-6.2.3-py3-none-any.whl", hash = "sha256:1e42c25a6db7bcf189be6b9a4fbd2584147775dc9a501f940bdfe058e706a18b" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-ai-amazon-bedrock/6.2.4/atoti_client_ai_amazon_bedrock-6.2.4-py3-none-any.whl", hash = "sha256:c491ecdf8afaf1272a86e3fc49e95f9eb4be2516a2eff342cef690c234916d91" },
 ]
 
 [[package]]
 name = "atoti-client-observability"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-client" },
@@ -109,15 +109,15 @@ dependencies = [
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-observability/6.2.3/atoti_client_observability-6.2.3-py3-none-any.whl", hash = "sha256:9b1387999f1dd61995e488c79f52e1a039463495858b6d60d0b28b529b683b3f" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-client-observability/6.2.4/atoti_client_observability-6.2.4-py3-none-any.whl", hash = "sha256:75db31446c2fc1449e6e8b321b7b795464bea21ce8fc08dcd79f16f55e7f9e7d" },
 ]
 
 [[package]]
 name = "atoti-core"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-core/6.2.3/atoti_core-6.2.3-py3-none-any.whl", hash = "sha256:a9f8e1de28b03a0f6d779df0501f7278f57e677b09632aadb6740c75e237f2af" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-core/6.2.4/atoti_core-6.2.4-py3-none-any.whl", hash = "sha256:192d1ac9574fe35450bcbc5421aa591d14c8c4075b4ac937f8617c387b095a25" },
 ]
 
 [[package]]
@@ -133,7 +133,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "atoti", extras = ["ai-amazon-bedrock", "observability"], specifier = "==6.2.3" },
+    { name = "atoti", extras = ["ai-amazon-bedrock", "observability"], specifier = "==6.2.4" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.45.2" },
     { name = "opentelemetry-instrumentation-logging", specifier = ">=0.66b2" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.2" },
@@ -141,30 +141,30 @@ requires-dist = [
 
 [[package]]
 name = "atoti-server"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-core" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server/6.2.3/atoti_server-6.2.3-py3-none-any.whl", hash = "sha256:c808df18372460cb3d6de01c6991f52e0e5a69070f1f6aa669776137b6a7abce" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server/6.2.4/atoti_server-6.2.4-py3-none-any.whl", hash = "sha256:042ef089a97092755a0b2f5583a5c0ab6a929bd789328212238bc3893d0f3f29" },
 ]
 
 [[package]]
 name = "atoti-server-ai"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-core" },
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-ai/6.2.3/atoti_server_ai-6.2.3-py3-none-any.whl", hash = "sha256:18123518b31ab14f6be97872185214a50744d30ab88d61ccf431d227126e22bb" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-ai/6.2.4/atoti_server_ai-6.2.4-py3-none-any.whl", hash = "sha256:4bd8163ecde563fc655835418e671796666a43e6a972d53003057f695e725c64" },
 ]
 
 [[package]]
 name = "atoti-server-ai-amazon-bedrock"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-core" },
@@ -172,19 +172,19 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-ai-amazon-bedrock/6.2.3/atoti_server_ai_amazon_bedrock-6.2.3-py3-none-any.whl", hash = "sha256:e93c9d8b67044a16db88df5f9032ed155928094db5392f0bd97bdcb993a0bfe3" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-ai-amazon-bedrock/6.2.4/atoti_server_ai_amazon_bedrock-6.2.4-py3-none-any.whl", hash = "sha256:3021d680e60008c90c586dca9e8bd2bda268f0859184198ab615b1580df2934d" },
 ]
 
 [[package]]
 name = "atoti-server-observability"
-version = "6.2.3"
+version = "6.2.4"
 source = { registry = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/simple/" }
 dependencies = [
     { name = "atoti-core" },
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-observability/6.2.3/atoti_server_observability-6.2.3-py3-none-any.whl", hash = "sha256:f557c181958d5d557ef2ed84656938c95c039591720d6dd83e87cf3fe993cef0" },
+    { url = "https://activeviam.jfrog.io/artifactory/api/pypi/pypi/atoti-server-observability/6.2.4/atoti_server_observability-6.2.4-py3-none-any.whl", hash = "sha256:b0c934f8b940b72fc1fcd6515fb8ed739b593a451db855ae3c57e64edf9319c8" },
 ]
 
 [[package]]
@@ -381,14 +381,14 @@ wheels = [
 
 [[package]]
 name = "jdk4py"
-version = "25.0.5.0"
+version = "25.0.5.1"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/7f/a53bd315f13dc3c5761144ce3116a8dfb0561dd79fb77126e8e65fb444f3/jdk4py-25.0.5.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:43cf2400447d1982c65c5d2c0117f643af8799e91f8801849c76ea5728f01bbb", size = 29995455, upload-time = "2026-11-13T16:59:55.079Z" },
-    { url = "https://files.pythonhosted.org/packages/93/ad/70244c273f62aaf6c0861ecab630730a7775ab48fd7317c313d70903f67e/jdk4py-25.0.5.0-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:626c10c7def6aded5b83aac134e13f32b96d0384c5d795ee3f9f614bf5bc6a77", size = 31350339, upload-time = "2026-11-13T16:59:58.307Z" },
-    { url = "https://files.pythonhosted.org/packages/ad/17/e237ec6a467dc112d2a999f84c1cc6f9f3972a174a024861d4243c74fb92/jdk4py-25.0.5.0-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:4c11daff8de5b25289fc84eba2947a39520e86d8271dff4117e464448410ff61", size = 34736054, upload-time = "2026-11-13T17:00:01.364Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/40/2ead979633b86b571c042cc15c78fac5a310a33f1b36a2585a1586b4efa1/jdk4py-25.0.5.0-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:c19842f9d22035f212aef197255dafbcc94e2460b6819a37f34a0eb6727953c5", size = 35684241, upload-time = "2026-11-13T17:00:04.873Z" },
-    { url = "https://files.pythonhosted.org/packages/d3/c5/4c8ef8f6a7d84b63111f372427c762d363953e05ecbdb3d6cb2d6418f815/jdk4py-25.0.5.0-py3-none-win_amd64.whl", hash = "sha256:979626fbdfb41055e501b4b183f28248465b99dd03aeca7bbf3df37f2f081caf", size = 31107752, upload-time = "2026-11-13T17:00:08.046Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/d4/d997fc7a5d82878016d6fedae66e4cd9a7013f195ff92625ad719656c73d/jdk4py-25.0.5.1-py3-none-macosx_11_0_arm64.whl", hash = "sha256:13a20f55a743fc5cc211980915549f63c68830d188a16e79eb1e68eee107bca2", size = 30002896, upload-time = "2026-11-20T19:39:19.649Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/c1/0188ec35a603662272274da2644b3601c1c9aa5c266e18c5bccbdd25bf4f/jdk4py-25.0.5.1-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:b128a1d959a8d0a5b24502d672655af0e80ebf57565c1c7786c5be2a675e5d72", size = 31359441, upload-time = "2026-11-20T19:39:22.981Z" },
+    { url = "https://files.pythonhosted.org/packages/21/63/b62fcdbc1a186330c45beb60ba0db4ec827a387eb850b0c42b90503938f9/jdk4py-25.0.5.1-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:c301be7519ab32b10b40fe8b541167dce2e3ea19d575af236d86932cdabf0d94", size = 34746808, upload-time = "2026-11-20T19:39:26.215Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/7f/6647eb46d22167085af910f11776630f3027f67447104b857054bfb769b4/jdk4py-25.0.5.1-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:b989b35d24f704cb40b402a82003d131056bf2b9794c33acb84bf42b5ebffd34", size = 35695265, upload-time = "2026-11-20T19:39:29.363Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/14/4baef08289d39b90bf31229b194b517c46e4b50dc5037ce54fa23db5fbb6/jdk4py-25.0.5.1-py3-none-win_amd64.whl", hash = "sha256:faeb2e188e003a67c0b91a17a00f95ae0cf0e2f0803892d1e44c410eca0a08db", size = 31117266, upload-time = "2026-11-20T19:39:32.084Z" },
 ]
 
 [[package]]

@@ -5,7 +5,7 @@ description = "Atoti tutorial data model with OpenTelemetry observability and At
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "atoti[ai-amazon-bedrock,observability]==6.2.3",
+    "atoti[ai-amazon-bedrock,observability]==6.2.4",
     "opentelemetry-exporter-otlp-proto-http>=1.45.2",
     "opentelemetry-instrumentation-logging>=0.66b2",
     "opentelemetry-sdk>=1.45.2",
