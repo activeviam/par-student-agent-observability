@@ -111,5 +111,41 @@ question Text2Vis, sauf 9001 qui est un cas inventé. Les versions 6.2.3 sont d�
 | 09/12/2026 17:54 | Flavian | 951 avec consignes ajoutées à la question | 6.2.4 / 5.2.31 | non | oui | oui |  |
 | 09/12/2026 18:00 | Flavian | 951 avec consignes, 2e essai | 6.2.4 / 5.2.31 | oui | oui | non |  |
 | 09/12/2026 18:04 | Flavian | 9001 : moyenne des ventes North, South, East par année | 6.2.4 / 5.2.31 | oui | oui | oui |  |
-
 Non comptés : les tests 1112 et 1960 du 02/12 (erreur AWS Bedrock, l'agent n'a pas pu travailler).
+
+## Journal des tests — mode headless
+
+Runs faits via un harnais headless (endpoint AG-UI
+`/activeviam/ai/chat/rest/v1` + outils frontend simulés locally), **pas via l'UI**. Heures = heure de fin
+de chaque run (mtime des résultats). BUG-01/02/03 sont des bugs observés via l'UI ; en headless la liste
+d'outils est fixée par le run, donc BUG-02 ne s'applique pas (`non`).
+
+**À retenir de ce journal** : il montre seulement que la **réponse chiffrée/textuelle fonctionne en
+headless**, quel que soit le provider (sonnet-5-5 et gpt-5.4 donnent les mêmes réponses, y compris la même
+erreur sur 1138) — l'endpoint REST répond comme attendu, idem via l'UI. Il ne dit **rien** sur la
+visualisation : hors UI, l'agent n'arrive pas à passer à l'étape de création du graphique (JSON de
+dashboard invalide contre le schéma de 89 k caractères, ou aucun `createDashboard` tenté car pas de
+dashboard actif). La viz doit être jugée sur les runs UI du journal principal.
+
+| Date et heure | Qui | Cas | Atoti / UI | Réponse | Viz | Remarques |
+|---|---|---|---|---|---|---|
+| 09/12/2026 20:56 | Lucie | 194 | 6.2.4 / 5.2.31 | juste (6562) | non | 1 dashboard vide persisté via `updateDashboard` (harnais non validé) |
+| 09/12/2026 20:59 | Lucie | 46 | 6.2.4 / 5.2.31 | juste (« unanswerable ») | non | aucun `createDashboard` tenté |
+| 10/12/2026 10:27 | Lucie | 768 | 6.2.4 / 5.2.31 | juste | non | |
+| 10/12/2026 10:38 | Lucie | 903 | 6.2.4 / 5.2.31 | juste | non | `createDashboard` ×3 rejetées (schéma) |
+| 10/12/2026 10:44 | Lucie | 856 | 6.2.4 / 5.2.31 | juste | non | |
+| 10/12/2026 10:54 | Lucie | 1174 | 6.2.4 / 5.2.31 | juste | non | |
+| 10/12/2026 11:04 | Lucie | 1671 | 6.2.4 / 5.2.31 | partielle | non | |
+| 10/12/2026 11:14 | Lucie | 681 | 6.2.4 / 5.2.31 | juste | non | `createDashboard` ×3 rejetées (schéma) |
+| 10/12/2026 11:24 | Lucie | 89 | 6.2.4 / 5.2.31 | juste | non | `createDashboard` ×3 rejetées (schéma) |
+| 10/12/2026 11:29 | Lucie | 1138 | 6.2.4 / 5.2.31 | fausse (Univ. C au lieu de D) | non | la fiche de référence de la question contredit son answer key |
+| 10/12/2026 14:33 | Lucie | 194 (gpt-5.4) | 6.2.4 / 5.2.31 | juste (HHI) | non | provider OpenAI, `results_ui_agent_gpt54` |
+| 10/12/2026 14:34 | Lucie | 46 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI |
+| 10/12/2026 14:39 | Lucie | 768 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI |
+| 10/12/2026 14:44 | Lucie | 903 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI ; outils UI timeout |
+| 10/12/2026 14:45 | Lucie | 856 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI |
+| 10/12/2026 14:47 | Lucie | 1174 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI |
+| 10/12/2026 14:51 | Lucie | 1671 (gpt-5.4) | 6.2.4 / 5.2.31 | partielle | non | provider OpenAI ; session d'outils a échoué |
+| 10/12/2026 14:55 | Lucie | 681 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI |
+| 10/12/2026 14:58 | Lucie | 89 (gpt-5.4) | 6.2.4 / 5.2.31 | juste | non | provider OpenAI ; outils UI en échec |
+| 10/12/2026 15:04 | Lucie | 1138 (gpt-5.4) | 6.2.4 / 5.2.31 | fausse | non | provider OpenAI ; même erreur que sonnet-5-5 (Univ. C) |
