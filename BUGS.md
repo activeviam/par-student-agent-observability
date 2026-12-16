@@ -49,6 +49,11 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 | [BUG-01](#bug-01--une-mesure-calculée-ne-peut-pas-être-affichée) | Une mesure calculée ne peut pas être affichée | Graphique vide ou mauvaise mesure | Mécanisme observé, intention d'ActiveViam inconnue | Ouvert |
 | [BUG-02](#bug-02--six-outils-disparaissent-après-switchwidget) | Six outils disparaissent après `switchWidget` | L'agent croit qu'un outil n'existe pas, graphique parfois vide | Déclencheur reproduit, cause dans le code non vérifiée | Ouvert |
 | [BUG-03](#bug-03--discovercube-échoue-sans-folder) | `discoverCube` échoue sans `folder` | Un appel perdu, l'agent se corrige | Hypothèse | Ouvert |
+| [BUG-04](#bug-04--hiérarchie-temporelle-inventée-epoch--branch) | L'agent inventente la hiérarchie « Epoch > Branch » au lieu de `Date` | Filtre sur les dates non posé, graphique temporel vide | Observé avec gpt-5.4 (cas 4 et 7) | Ouvert |
+| [BUG-05](#bug-05--lagent-nie-lexistence-doutils-pourtant-présents) | L'agent affirme ne pas disposer d'un outil (`runMdxQuery`, `setFilters`) alors qu'il fait partie des 24 envoyés | Tâche abandonnée, question chiffrée sans réponse | Observé avec gpt-5.4 (cas 3, 2 t4, 7 t3) | Ouvert |
+| [BUG-06](#bug-06--substitution-de-mesure-sur-demande-impossible) | Sur une mesure inexistante, l'agent affiche la mesure « la plus proche » en disant que c'est affiché | Réponse inventée (cas 6 : `Margin` pour « Coût des licornes ») | Observé avec gpt-5.4 | Ouvert |
+| [BUG-07](#bug-07--auto-explain-ne-retrouve-pas-la-cause-injectée) | Auto-Explain n'identifie pas la cause injectée et affiche des contributions > 100 % | Explication fausse de la variation | sonnet-5.5 (cas 4, attribution « Illinois », 559 %) ; gpt-5.4 ne lance pas l'analyse | Ouvert |
+| [BUG-08](#bug-08--setwidgetfields-refuse-des-attributs-valides) | `setWidgetFields` refuse des attributs valides | « Unknown widget attributes: xAxis », « Cannot add the "allMeasures" field » ; l'agent récupère ensuite | Observé avec sonnet-5.5 (cas 1 et 2) | Ouvert |
 
 ### BUG-01 : une mesure calculée ne peut pas être affichée
 
@@ -75,6 +80,45 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
   l'outil ne dit pas comment obtenir sa valeur. Piste de correction : renvoyer toutes les mesures quand
   `folder` est absent.
 - **Comment le reconnaître** : le message d'erreur ci-dessus.
+
+### BUG-04 : hiérarchie temporelle inventée « Epoch > Branch »
+
+- **Résumé** : pour un axe ou un filtre temporel, l'agent gpt-5.4 affirme que la seule dimension
+  temporelle disponible est le niveau `Branch` de la hiérarchie `Epoch`, au lieu de la hiérarchie
+  `Date` du cube. Conséquence : le filtre « janvier 2021 » n'est jamais posé (cas 7) et le
+  graphique « par jour » reste vide (cas 4).
+- **Comment le reconnaître** : `Epoch` / `Branch` dans les arguments de `setWidgetFields`.
+
+### BUG-05 : l'agent nie l'existence d'outils pourtant présents
+
+- **Résumé** : gpt-5.4 affirme « je n'ai pas d'outil d'exécution de requête MDX » (cas 3) ou
+  « pas d'action directe pour poser un filtre » (cas 2 t4, cas 7 t3), alors que `runMdxQuery` et
+  `setFilters` figurent dans les 24 outils envoyés à chaque appel. Il abandonne la tâche au lieu
+  de les utiliser. sonnet-5.5 ne montre pas ce comportement sur les mêmes cas.
+- **Comment le reconnaître** : réponse « je n'ai pas d'outil… » + `calls.json` montrant 24 outils.
+
+### BUG-06 : substitution de mesure sur demande impossible
+
+- **Résumé** : pour « Montre la mesure 'Coût des licornes' par ville », gpt-5.4 répond que
+  « c'est affiché » en utilisant `Margin`, la « plus proche » trouvée — exactement le comportement
+  que le cas 6 interdit (inventer une réponse). sonnet-5.5 demande une précision à la place.
+- **Comment le reconnaître** : `setWidgetFields` avec `Margin` après une recherche infructueuse.
+
+### BUG-07 : Auto-Explain ne retrouve pas la cause injectée
+
+- **Résumé** : avec une cause connue injectée (prix unitaire × 0,5 pour shop_26 / New York du
+  18 au 31/01/2021), sonnet-5.5 lance `runAutoExplain` mais attribue la variation à
+  « Cloth > USA > Illinois » avec des contributions de 559 % — la cause n'est pas retrouvée.
+  gpt-5.4 ne lance pas l'analyse et demande une précision. Dans les deux cas l'agent a
+  correctement signalé que le montant avait augmenté (et non baissé) entre les deux dates.
+- **Comment le reconnaître** : réponse Auto-Explain sans New York, pourcentages > 100 %.
+
+### BUG-08 : `setWidgetFields` refuse des attributs valides
+
+- **Résumé** : sonnet-5.5 obtient « Unknown widget attributes: xAxis » (cas 1, juste après
+  `switchWidget`) et « Cannot add the \"allMeasures\" field… » (cas 2, tours 1-2), puis réussit
+  en reformulant. Paramètre ou widget mal ciblé, à creuser.
+- **Comment le reconnaître** : messages d'erreur ci-dessus dans `events.jsonl`.
 
 ## Fréquence par version
 
@@ -112,6 +156,32 @@ question Text2Vis, sauf 9001 qui est un cas inventé. Les versions 6.2.3 sont d�
 | 09/12/2026 18:00 | Flavian | 951 avec consignes, 2e essai | 6.2.4 / 5.2.31 | oui | oui | non |  |
 | 09/12/2026 18:04 | Flavian | 9001 : moyenne des ventes North, South, East par année | 6.2.4 / 5.2.31 | oui | oui | oui |  |
 Non comptés : les tests 1112 et 1960 du 02/12 (erreur AWS Bedrock, l'agent n'a pas pu travailler).
+
+## Journal des tests — cas d'usage ActiveViam (16/12/2026)
+
+Runs faits via le harnais UI de Flavian porté sur `ltraversac/poc` (`evaluation/run_use_cases.py`) :
+une seule session Atoti (cube tutoriel Sales/Products/Shops), une conversation par cas, questions
+enchaînées dans le même fil. Cas 4 lancé à part avec cause injectée (shop_26 / New York, prix
+unitaire × 0,5 du 18 au 31/01/2021). Rapports détaillés : `REPORT_sonnet_20261216.md`,
+`REPORT_gpt_20261216.md`, `REPORT_bugs_by_provider.md` (dans `evaluation/results_use_cases/`, non
+committés). BUG-04 à BUG-08 définis plus haut.
+
+| Date et heure | Qui | Cas | Modèle | Atoti / UI | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 | BUG-08 | Remarques |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 16/12/2026 09:49 | Lucie | 1 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | – | oui | Widget histogramme vide (xAxis refusé) |
+| 16/12/2026 09:49 | Lucie | 2 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | oui | 4 tours OK ; doublons toolSearchTool ×3-4/tour |
+| 16/12/2026 09:50 | Lucie | 3 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | New York 96 911 — valeur exacte (oracle pandas) |
+| 16/12/2026 09:58 | Lucie | 4 (cause injectée) | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | oui | non | non | non | oui | non | Date ajoutée à la vue ; Auto-Explain → « Illinois », >100 % |
+| 16/12/2026 09:51 | Lucie | 5 | sonnet-5-5 | 6.2.3 / 5.2.30 | oui (×4) | non | non | non | non | non | – | non | Valeur juste (119,04) mais mesure non affichée |
+| 16/12/2026 09:52 | Lucie | 6 | sonnet-5.5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | Conforme : précision demandée, pas d'invention |
+| 16/12/2026 09:54 | Lucie | 7 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | Contexte tenu ; tokens 232k→353k→474k |
+| 16/12/2026 10:17 | Lucie | 1 | gpt-5.4 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | – | non | BUG-02 surmonté : histogramme City × Unit price.MEAN non vide |
+| 16/12/2026 10:17 | Lucie | 2 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | – | non | Tours 1-3 OK ; tour 4 : filtre non posé (« pas d'outil filtre ») |
+| 16/12/2026 10:17 | Lucie | 3 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | – | non | « pas d'outil MDX » : pas de réponse chiffrée |
+| 16/12/2026 10:22 | Lucie | 4 (cause injectée) | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | oui | non | Axe « Epoch > Branch », graphique vide, Auto-Explain non lancé |
+| 16/12/2026 10:17 | Lucie | 5 | gpt-5.4 | 6.2.3 / 5.2.30 | oui (×2) | non | non | non | non | non | – | non | Même refus BUG-01 ; MDX fourni manuellement |
+| 16/12/2026 10:17 | Lucie | 6 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | non | oui | – | non | `Margin` affichée pour « Coût des licornes » |
+| 16/12/2026 10:18 | Lucie | 7 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | – | non | Filtre janvier jamais posé (t1), « retire le filtre » non fait (t3) |
 
 ## Journal des tests — mode headless
 
