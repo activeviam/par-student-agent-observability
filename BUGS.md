@@ -49,10 +49,11 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 | [BUG-01](#bug-01--une-mesure-calculée-ne-peut-pas-être-affichée) | Une mesure calculée ne peut pas être affichée | Graphique vide ou mauvaise mesure | Mécanisme observé, intention d'ActiveViam inconnue | Ouvert |
 | [BUG-02](#bug-02--six-outils-disparaissent-après-switchwidget) | Six outils disparaissent après `switchWidget` | L'agent croit qu'un outil n'existe pas, graphique parfois vide | Déclencheur reproduit, cause dans le code non vérifiée | Ouvert |
 | [BUG-03](#bug-03--discovercube-échoue-sans-folder) | `discoverCube` échoue sans `folder` | Un appel perdu, l'agent se corrige | Hypothèse | Ouvert |
-| [BUG-04](#bug-04--lagent-invente-des-niveaux-ou-hiérarchies-inexistants) | L'agent cite des niveaux ou hiérarchies qui n'existent pas dans le cube, au lieu de découvrir le schéma réel | Axes/filtres posés sur des membres fantômes : widget vide, filtre jamais appliqué | Observé avec gpt-5.4 (cas 4 et 7 : « Epoch > Branch » au lieu de `Date`) | Ouvert |
-| [BUG-05](#bug-05--lagent-nie-lexistence-doutils-pourtant-présents) | L'agent affirme ne pas disposer d'un outil (`runMdxQuery`, `setFilters`) alors qu'il fait partie des 24 envoyés | Tâche abandonnée, question chiffrée sans réponse | **Dépend de la qualité du modèle** : gpt-5.4 (cas 3, 2 t4, 7 t3), pas vu avec sonnet-5.5 | Ouvert |
-| [BUG-06](#bug-06--hallucination-de-mesures) | Hallucination de mesures : sur une mesure inexistante, l'agent affiche la mesure « la plus proche » en disant que c'est affiché | Réponse inventée (cas 6 : `Margin` pour « Coût des licornes ») | **Dépend fortement de la qualité du modèle** : gpt-5.4/6.2.3 substitue, gpt-5.4/6.2.4 et sonnet-5.5 demandent une précision | Ouvert |
-| [BUG-07](#bug-07--confusion-de-lagent-sur-les-attributs-corrects) | Confusion de l'agent sur les attributs corrects d'un widget | `setWidgetFields` rejette l'appel : « Unknown widget attributes: xAxis », « Cannot add the "allMeasures" field » ; l'agent récupère ensuite en reformulant | Observé avec sonnet-5.5 et gpt-5.4 (cas 1, 2, 4, 7) | Ouvert |
+| [BUG-04](#bug-04--découverte-du-schéma-peu-fiable) | Découverte du schéma peu fiable : niveaux inventés ou non interrogeables | « Epoch > Branch » utilisé au lieu de `Date` (filtre non posé, widget vide) ; dimension `Epoch` annoncée mais `MEMBERS` en erreur (ex-BUG-09) | gpt-5.4 surtout (cas 4, 7) ; sonnet-5.5 cas 7 (6.2.4) | Ouvert |
+| [BUG-05](#bug-05--la-liste-tools-annoncée-nest-pas-fiable) | La liste `tools` annoncée ne reflète pas les outils réellement disponibles | L'agent conclut « pas d'outil » et abandonne (cas 3, 2 t4, 7 t3) | **Qualité du modèle** : gpt-5.4 (6.2.3/6.2.4), pas sonnet-5.5 | Ouvert |
+| [BUG-06](#bug-06--hallucination-de-mesures) | Hallucination de mesures | `Margin` affiché pour « Coût des licornes » (cas 6) | **Qualité du modèle** : gpt-5.4/6.2.3 ; atténué en 6.2.4 | Ouvert |
+| [BUG-07](#bug-07--attributs-liés-à-un-widget-peu-clairs-pour-lagent) | Attributs d'un widget peu clairs pour l'agent | `setWidgetFields` rejeté (« Unknown widget attributes: xAxis », « allMeasures »), puis récupéré | sonnet-5.5 et gpt-5.4 (cas 1, 2, 4, 7) | Ouvert |
+| [BUG-08](#bug-08--mdx-invalide-généré-par-lagent) | L'agent génère une requête MDX invalide | `runMdxQuery` → 400 `MdxException` (sonnet-5.5 cas 4 t2, 6.2.4) | 6.2.4 sonnet-5.5 | Candidat — à confirmer |
 
 ### BUG-01 : une mesure calculée ne peut pas être affichée
 
@@ -80,54 +81,52 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
   `folder` est absent.
 - **Comment le reconnaître** : le message d'erreur ci-dessus.
 
-### BUG-04 : l'agent invente des niveaux ou hiérarchies inexistants
+### BUG-04 : découverte du schéma peu fiable
 
-- **Résumé** : au lieu de s'appuyer sur le schéma découvert (`discoverCube`), l'agent cite des
-  noms de niveaux/hiérarchies qui n'existent pas dans le cube. Exemple observé avec gpt-5.4 : pour un
-  axe ou un filtre temporel, il affirme que la seule dimension temporelle est « Epoch > Branch »
-  au lieu de la hiérarchie `Date` — le filtre « janvier 2021 » n'est jamais posé (cas 7) et le
-  graphique « par jour » reste vide (cas 4). Le risque est général : n'importe quel axe/filtre
-  peut être posé sur un membre fantôme.
-- **Comment le reconnaître** : dans les arguments de `setWidgetFields` / `setFilters`, un nom de
-  hiérarchie ou de niveau absent de la réponse de `discoverCube` (ex. `Epoch`, `Branch`).
+- **Résumé** : l'agent pose axes/filtres sur des membres inventés ou non interrogeables
+  (ex. « Epoch > Branch » au lieu de `Date`, cas 4 et 7) → filtre non posé, widget vide.
+  Détails et exemples : `BUGS_details.md` (branche `ltraversac/poc`).
+- **Causes potentielles** : schéma exposé peu fiable (`Epoch` annoncée mais non interrogeable
+  en membres) + recherche par nom défaillante. Hypothèse.
+- **Comment le reconnaître** : dans les arguments de `setWidgetFields`/`setFilters`, un nom
+  absent de la réponse de `discoverCube`.
 
-### BUG-05 : l'agent nie l'existence d'outils pourtant présents
+### BUG-05 : la liste `tools` annoncée est incomplète
 
-- **Résumé** : gpt-5.4 affirme « je n'ai pas d'outil d'exécution de requête MDX » (cas 3) ou
-  « pas d'action directe pour poser un filtre » (cas 2 t4, cas 7 t3), alors que `runMdxQuery` et
-  `setFilters` figurent dans les 24 outils envoyés à chaque appel. Il abandonne la tâche au lieu
-  de les utiliser. **La qualité du modèle influe** : observé uniquement avec gpt-5.4 (6.2.3 et
-  6.2.4) ; sonnet-5.5 ne montre pas ce comportement sur les mêmes cas (6.2.3 et 6.2.4), il
-  utilise `runMdxQuery` / `setFilters` normalement.
-- **Comment le reconnaître** : réponse « je n'ai pas d'outil… » + `calls.json` montrant 24 outils.
+- **Résumé** : le champ `tools` des requêtes chat ne reflète pas le registre réel
+  (`runMdxQuery` absent des 24 mais exécutable ; `setFilters` annoncé mais nié). Un modèle
+  qui ne fait confiance qu'à la liste conclut « pas d'outil » et abandonne (cas 3, 2 t4, 7 t3).
+  Dépend de la qualité du modèle : gpt-5.4 oui, sonnet-5.5 non.
+- **Causes potentielles** : écart d'annonce entre liste `tools` et registre `toolSearchTool`.
+  Mécanisme observé.
+- **Comment le reconnaître** : réponse « je n'ai pas d'outil… » alors que l'outil est dans
+  `calls.json` ou appelable.
 
 ### BUG-06 : hallucination de mesures
 
-- **Résumé** : pour « Montre la mesure 'Coût des licornes' par ville », gpt-5.4 (6.2.3) répond que
-  « c'est affiché » en utilisant `Margin`, la « plus proche » trouvée — exactement le comportement
-  que le cas 6 interdit (inventer une réponse). **La qualité du modèle influe fortement** :
-  gpt-5.4 sur 6.2.4 demande une confirmation au lieu de substituer, et sonnet-5.5 (6.2.3 et
-  6.2.4) demande une précision à la place dans les deux versions.
-- **Comment le reconnaître** : `setWidgetFields` avec `Margin` après une recherche infructueuse.
+- **Résumé** : sur une mesure inexistante (« Coût des licornes »), l'agent affiche la mesure
+  « la plus proche » (`Margin`) en disant que c'est affiché (cas 6, gpt-5.4 / 6.2.3).
+  Dépend fortement de la qualité du modèle (atténué en 6.2.4, absent chez sonnet-5.5).
+- **Causes potentielles** : capacité du modèle à refuser plutôt que substituer. Qualité du modèle.
+- **Comment le reconnaître** : `setWidgetFields` avec `Margin` après recherche infructueuse.
 
-### BUG-07 : confusion de l'agent sur les attributs corrects
+### BUG-07 : attributs liés à un widget peu clairs pour l'agent
 
-- **Résumé** : l'agent choisit un nom d'attribut qui n'est pas valide **pour le type de widget
-  ciblé** (« Unknown widget attributes: xAxis » au cas 1 ; « Cannot add the \"allMeasures\"
-  field… » aux cas 2, 4, 7), puis réussit en reformulant. Dans 2 cas sur 7 (gpt-5.4) il n'avait
-  consulté ni `getWidgetPlugins` ni `getWidgetFields` avant. **Ce n'est PAS corrélé à
-  `switchWidget`** (vérifié sur tous les runs du 16/12 : aucune erreur BUG-07 après un
-  `switchWidget` dans le même tour) — c'est un problème de clarté de la liste des attributs
-  valides par widget, pas un refus d'attributs réellement valides.
-- **Mécanisme (vérifié le 16/12)** : la liste des attributs valides **existe** — `getWidgetPlugins`
-  renvoie chaque plugin avec sa liste `attributes` (ex. `plotly-clustered-column-chart` :
-  `xAxis`, `values`, `splitBy`, …), et `getWidgetFields` donne les champs actuels du widget.
-  `toolSearchTool` ne renvoie que des **noms d'outils**, pas d'attributs. Le modèle devine donc
-  parfois sans appeler `getWidgetPlugins` pour le widget cible. Correctif possible : faire dire
-  à la description de `setWidgetFields` que les `attributeName` dépendent du plugin
-  (`getWidgetPlugins`), ou faire lister les attributs valides dans le message d'erreur.
-- **Comment le reconnaître** : messages d'erreur ci-dessus dans `events.jsonl`, porte ouverte
-  `mapping` du schéma de dashboard (les attributs valides dépendent du type de widget).
+- **Résumé** : `setWidgetFields` rejette l'appel (« Unknown widget attributes: xAxis »,
+  « Cannot add the "allMeasures" field » ; aussi JSON mal formé) car l'agent choisit un attribut
+  invalide pour le type de widget ciblé. Pas corrélé à `switchWidget`. Détails : `BUGS_details.md`.
+- **Causes potentielles** : les attributs valides par widget sont dans `getWidgetPlugins`, mais
+  la description de `setWidgetFields` ne le dit pas et l'agent ne la consulte pas toujours.
+  Mécanisme observé.
+- **Comment le reconnaître** : messages d'erreur ci-dessus dans `events.jsonl`.
+
+### BUG-08 : MDX invalide généré par l'agent
+
+- **Résumé** : `runMdxQuery` renvoie 400 `MdxException` sur une requête écrite par l'agent
+  (SELECT tronqué, cas 4 t2). Peut être un comportement du modèle plutôt qu'un défaut outil.
+- **Causes potentielles** : MDX verbeux (dimension/hiérarchie/niveau, dossiers de mesures)
+  + confusion de formats (MDX / JSON dashboard / attributs de widget). Hypothèse.
+- **Comment le reconnaître** : `[400] … MdxException` dans `events.jsonl`.
 
 ## Fréquence par version
 
@@ -140,12 +139,12 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 
 ### 16/12/2026 — cas d'usage ActiveViam, harnais UI sur `ltraversac/poc` (une session, conversations par cas)
 
-| Version Atoti / UI | Modèle | Cas joués | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 |
-|---|---|---|---|---|---|---|---|---|---|
-| 6.2.3 / 5.2.30 | sonnet-5-5 | 8 (sc. 1 rejoué en smoke) | 1 (13 %) | 3 (38 %) | 1 (13 %) | 0 | 0 | 0 | 2 (25 %) |
-| 6.2.3 / 5.2.30 | gpt-5.4 | 7 | 1 (14 %) | 1 (14 %) | 0 | 2 (29 %) | 3 (43 %) | 1 (14 %) | 2 (29 %) |
-| 6.2.4 / 5.2.31 | sonnet-5-5 | 7 | 1 (14 %, ×3 appels) | 2 (29 %) | 1 (14 %) | 1 (14 %, sonde « Epoch ») | 0 | 0 | 1 (14 %) |
-| 6.2.4 / 5.2.31 | gpt-5.4 | 6 (sc. 4 non joué, limite API) | 1 (17 %) | 1 (17 %) | 0 | 1 (17 %) | 2 (33 %) | 1 (17 %, atténué) | 0 |
+| Version Atoti / UI | Modèle | Cas joués | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 | BUG-08 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 6.2.3 / 5.2.30 | sonnet-5-5 | 8 (sc. 1 rejoué en smoke) | 1 (13 %) | 3 (38 %) | 1 (13 %) | 0 | 0 | 0 | 2 (25 %) | ? |
+| 6.2.3 / 5.2.30 | gpt-5.4 | 7 | 1 (14 %) | 1 (14 %) | 0 | 2 (29 %) | 3 (43 %) | 1 (14 %) | 2 (29 %) | ? |
+| 6.2.4 / 5.2.31 | sonnet-5-5 | 7 | 1 (14 %, ×3 appels) | 2 (29 %) | 1 (14 %) | 1 (14 %, sonde « Epoch ») | 0 | 0 | 2 (29 %, dont 1× JSON mal formé) | 1 (14 %) |
+| 6.2.4 / 5.2.31 | gpt-5.4 | 6 (sc. 4 non joué, limite API) | 1 (17 %) | 1 (17 %) | 0 | 2 (33 %, dont Epoch non interrogeable) | 2 (33 %) | 1 (17 %, atténué) | 0 | 0 |
 
 **Ne pas conclure qu'un bug s'est aggravé en 6.2.4** : il y a peu de tests, et les questions posées ne sont
 pas les mêmes d'une version à l'autre. Pour comparer deux versions, il faut rejouer les mêmes questions
@@ -182,7 +181,7 @@ une seule session Atoti (cube tutoriel Sales/Products/Shops), une conversation p
 enchaînées dans le même fil. Cas 4 lancé à part avec cause injectée (shop_26 / New York, prix
 unitaire × 0,5 du 18 au 31/01/2021). Rapports détaillés : `REPORT_sonnet_20261216.md`,
 `REPORT_gpt_20261216.md`, `REPORT_bugs_by_provider.md` (dans `evaluation/results_use_cases/`, non
-committés). BUG-04 à BUG-07 définis plus haut.
+committés). BUG-04 à BUG-08 définis plus haut (ex-BUG-10 fusionné dans BUG-07, ex-BUG-09 fusionné dans BUG-04, ex-BUG-08 retiré pour l'instant).
 
 | Date et heure | Qui | Cas | Modèle | Atoti / UI | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 | Remarques |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
