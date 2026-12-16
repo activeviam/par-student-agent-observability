@@ -49,7 +49,7 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 | [BUG-01](#bug-01--une-mesure-calculée-ne-peut-pas-être-affichée) | Une mesure calculée ne peut pas être affichée | Graphique vide ou mauvaise mesure | Mécanisme observé, intention d'ActiveViam inconnue | Ouvert |
 | [BUG-02](#bug-02--six-outils-disparaissent-après-switchwidget) | Six outils disparaissent après `switchWidget` | L'agent croit qu'un outil n'existe pas, graphique parfois vide | Déclencheur reproduit, cause dans le code non vérifiée | Ouvert |
 | [BUG-03](#bug-03--discovercube-échoue-sans-folder) | `discoverCube` échoue sans `folder` | Un appel perdu, l'agent se corrige | Hypothèse | Ouvert |
-| [BUG-04](#bug-04--hiérarchie-temporelle-inventée-epoch--branch) | L'agent inventente la hiérarchie « Epoch > Branch » au lieu de `Date` | Filtre sur les dates non posé, graphique temporel vide | Observé avec gpt-5.4 (cas 4 et 7) | Ouvert |
+| [BUG-04](#bug-04--lagent-invente-des-niveaux-ou-hiérarchies-inexistants) | L'agent cite des niveaux ou hiérarchies qui n'existent pas dans le cube, au lieu de découvrir le schéma réel | Axes/filtres posés sur des membres fantômes : widget vide, filtre jamais appliqué | Observé avec gpt-5.4 (cas 4 et 7 : « Epoch > Branch » au lieu de `Date`) | Ouvert |
 | [BUG-05](#bug-05--lagent-nie-lexistence-doutils-pourtant-présents) | L'agent affirme ne pas disposer d'un outil (`runMdxQuery`, `setFilters`) alors qu'il fait partie des 24 envoyés | Tâche abandonnée, question chiffrée sans réponse | Observé avec gpt-5.4 (cas 3, 2 t4, 7 t3) | Ouvert |
 | [BUG-06](#bug-06--substitution-de-mesure-sur-demande-impossible) | Sur une mesure inexistante, l'agent affiche la mesure « la plus proche » en disant que c'est affiché | Réponse inventée (cas 6 : `Margin` pour « Coût des licornes ») | Observé avec gpt-5.4 | Ouvert |
 | [BUG-07](#bug-07--auto-explain-ne-retrouve-pas-la-cause-injectée) | Auto-Explain n'identifie pas la cause injectée et affiche des contributions > 100 % | Explication fausse de la variation | sonnet-5.5 (cas 4, attribution « Illinois », 559 %) ; gpt-5.4 ne lance pas l'analyse | Ouvert |
@@ -81,13 +81,16 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
   `folder` est absent.
 - **Comment le reconnaître** : le message d'erreur ci-dessus.
 
-### BUG-04 : hiérarchie temporelle inventée « Epoch > Branch »
+### BUG-04 : l'agent invente des niveaux ou hiérarchies inexistants
 
-- **Résumé** : pour un axe ou un filtre temporel, l'agent gpt-5.4 affirme que la seule dimension
-  temporelle disponible est le niveau `Branch` de la hiérarchie `Epoch`, au lieu de la hiérarchie
-  `Date` du cube. Conséquence : le filtre « janvier 2021 » n'est jamais posé (cas 7) et le
-  graphique « par jour » reste vide (cas 4).
-- **Comment le reconnaître** : `Epoch` / `Branch` dans les arguments de `setWidgetFields`.
+- **Résumé** : au lieu de s'appuyer sur le schéma découvert (`discoverCube`), l'agent cite des
+  noms de niveaux/hiérarchies qui n'existent pas dans le cube. Exemple observé avec gpt-5.4 : pour un
+  axe ou un filtre temporel, il affirme que la seule dimension temporelle est « Epoch > Branch »
+  au lieu de la hiérarchie `Date` — le filtre « janvier 2021 » n'est jamais posé (cas 7) et le
+  graphique « par jour » reste vide (cas 4). Le risque est général : n'importe quel axe/filtre
+  peut être posé sur un membre fantôme.
+- **Comment le reconnaître** : dans les arguments de `setWidgetFields` / `setFilters`, un nom de
+  hiérarchie ou de niveau absent de la réponse de `discoverCube` (ex. `Epoch`, `Branch`).
 
 ### BUG-05 : l'agent nie l'existence d'outils pourtant présents
 
