@@ -31,7 +31,7 @@ Cas 2, 4, 7 (16/12/2026) : l'agent ne donne aucun titre métier aux widgets qu'i
 ### COS-03 : axe X illisible
 
 Cas 2 tour 1 (sonnet-5.5) : barres par ville avec le chemin complet « Pays, Région, Ville » en
-étiquette verticale (`2/turn_1/render.png`).
+étiquette verticale (`2/turn_1/render.png`). 
 
 ### remarque récurrente : l'agent ne lit pas les valeurs affichées
 
@@ -44,5 +44,5 @@ pas de chiffres à vous donner » — l'agent modifie les widgets sans jamais li
 |---|---|---|---|---|---|---|---|---|
 | 16/12/2026 09:49 | Lucie | 2 | 6.2.3 | sonnet-5-5 | oui | oui | oui (t1) | 4 tours, voir BUGS.md |
 | 16/12/2026 10:17 | Lucie | 2, 4, 6 | 6.2.3 | gpt-5.4 | non | oui | non | cas 6 : widget affiche Margin (voir BUG-06) |
-| 16/12/2026 10:48 | Lucie | 2 | 6.2.4 | sonnet-5-5 | oui (t4) | oui | non | titre toujours « par ville » avec France/USA ; « pas lu les données affichées » ×4 tours |
+| 16/12/2026 10:48 | Lucie | 2 | 6.2.4 | sonnet-5-5 | oui (t4) | oui | oui (t1) | titre toujours « par ville » avec France/USA ; « pas lu les données affichées » ×4 tours |
 | 16/12/2026 10:57 | Lucie | 1, 2, 7 | 6.2.4 | gpt-5.4 | non | oui | non | titres par défaut conservés |
