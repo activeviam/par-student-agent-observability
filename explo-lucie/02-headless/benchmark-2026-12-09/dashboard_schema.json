@@ -1,0 +1,4754 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The state of a dashboard.\n`pages` contains the state of each page.",
+  "type": "object",
+  "properties": {
+    "filters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Filter"
+      }
+    },
+    "filterFolders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FilterFolder"
+      }
+    },
+    "pinnedDefaultFilters": {
+      "description": "The hierarchies for which the default member is displayed as a pinned filter.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HierarchyCoordinates"
+      }
+    },
+    "queryContext": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/QueryContextEntry"
+      }
+    },
+    "name": {
+      "type": "string"
+    },
+    "pages": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/DashboardPageState"
+      }
+    },
+    "pagesOrder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pageGroups": {
+      "description": "Never overlapping. Absent means that no page is grouped.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PageGroup"
+      }
+    }
+  },
+  "required": [
+    "pages",
+    "pagesOrder"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Filter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FilterOnTopBottomMembers"
+        },
+        {
+          "$ref": "#/$defs/FilterOnLowerOrGreaterValues"
+        },
+        {
+          "$ref": "#/$defs/FilterOnValuesRange"
+        },
+        {
+          "$ref": "#/$defs/FilterOnLowerOrGreaterCaptions"
+        },
+        {
+          "$ref": "#/$defs/FilterOnCaptionsRange"
+        },
+        {
+          "$ref": "#/$defs/FilterOnCaptionContaining"
+        },
+        {
+          "$ref": "#/$defs/FilterOnExistenceOfValue"
+        },
+        {
+          "$ref": "#/$defs/FilterOnRecentDates"
+        },
+        {
+          "$ref": "#/$defs/FilterOnMembers"
+        },
+        {
+          "$ref": "#/$defs/FilterOnTimePeriodToDate"
+        },
+        {
+          "$ref": "#/$defs/FilterOnPreviousOrNextTimePeriods"
+        },
+        {
+          "$ref": "#/$defs/FilterOnDaysOfWeek"
+        },
+        {
+          "$ref": "#/$defs/FilterOnMonthsOfYear"
+        },
+        {
+          "$ref": "#/$defs/FilterOnQuartersOfYear"
+        },
+        {
+          "$ref": "#/$defs/FilterOnDateRange"
+        },
+        {
+          "$ref": "#/$defs/CustomFilter"
+        }
+      ]
+    },
+    "FilterOnTopBottomMembers": {
+      "description": "A filter on the n members of a level of a hierarchy with the lowest or highest value for a measure.",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "number"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "topBottomMode": {
+          "$ref": "#/$defs/TopBottomMode"
+        },
+        "scope": {
+          "$ref": "#/$defs/FilterScope"
+        },
+        "measureName": {
+          "$ref": "#/$defs/MeasureName"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "topBottomMembers"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "limit",
+        "levelName",
+        "topBottomMode",
+        "scope",
+        "measureName",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "LevelName": {
+      "description": "The name of a level in a cube.",
+      "type": "string",
+      "examples": [
+        "BusinessUnit"
+      ]
+    },
+    "TopBottomMode": {
+      "type": "string",
+      "enum": [
+        "TopCount",
+        "TopSum",
+        "TopPercent",
+        "BottomCount",
+        "BottomSum",
+        "BottomPercent"
+      ]
+    },
+    "FilterScope": {
+      "type": "string",
+      "enum": [
+        "overall",
+        "ofEachParent"
+      ]
+    },
+    "MeasureName": {
+      "description": "The name of a measure in a cube.",
+      "type": "string",
+      "examples": [
+        "pnl.SUM"
+      ]
+    },
+    "DimensionName": {
+      "description": "The name of a dimension in a cube.",
+      "type": "string",
+      "examples": [
+        "Booking"
+      ]
+    },
+    "HierarchyName": {
+      "description": "The name of a hierarchy in a cube.",
+      "type": "string",
+      "examples": [
+        "Desk"
+      ]
+    },
+    "FilterOnLowerOrGreaterValues": {
+      "description": "A filter on the members of a level of a hierarchy with a value of a given measure lower or greater than a defined limit.",
+      "type": "object",
+      "properties": {
+        "lowerOrGreaterLimit": {
+          "type": "number"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "lowerOrGreaterMode": {
+          "$ref": "#/$defs/LowerOrGreaterMode"
+        },
+        "measureName": {
+          "$ref": "#/$defs/MeasureName"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "lowerOrGreaterValue"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lowerOrGreaterLimit",
+        "levelName",
+        "lowerOrGreaterMode",
+        "measureName",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "LowerOrGreaterMode": {
+      "type": "string",
+      "enum": [
+        "Lower",
+        "LowerOrEqual",
+        "Greater",
+        "GreaterOrEqual",
+        "Equal",
+        "NotEqual"
+      ]
+    },
+    "FilterOnValuesRange": {
+      "description": "A filter on the members of a level of a hierarchy with a value of a given measure between or outside the given limits.",
+      "type": "object",
+      "properties": {
+        "lowerLimit": {
+          "type": "number"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "isBetween": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "valuesRange"
+          ]
+        },
+        "measureName": {
+          "$ref": "#/$defs/MeasureName"
+        },
+        "upperLimit": {
+          "type": "number"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lowerLimit",
+        "levelName",
+        "isBetween",
+        "type",
+        "measureName",
+        "upperLimit",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnLowerOrGreaterCaptions": {
+      "description": "A filter on the members of a level of a hierarchy with a caption alphabetically before or after a given limit.",
+      "type": "object",
+      "properties": {
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "token": {
+          "type": "string"
+        },
+        "lowerOrGreaterMode": {
+          "description": "The values \"Equal\" and \"NotEqual\" are deprecated and will be removed in Atoti UI 5.3.\nUse a {@link FilterOnMembers} instead.",
+          "$ref": "#/$defs/LowerOrGreaterMode"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "lowerOrGreaterCaptions"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "levelName",
+        "token",
+        "lowerOrGreaterMode",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnCaptionsRange": {
+      "description": "A filter on the members of a level of a hierarchy with a caption alphabetically between the given limits.",
+      "type": "object",
+      "properties": {
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "lowerToken": {
+          "type": "string"
+        },
+        "isBetween": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "captionsRange"
+          ]
+        },
+        "upperToken": {
+          "type": "string"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "levelName",
+        "lowerToken",
+        "isBetween",
+        "type",
+        "upperToken",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnCaptionContaining": {
+      "description": "A filter on the members of a level of a hierarchy with a caption starting, ending, containing (or not) the given string.",
+      "type": "object",
+      "properties": {
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "token": {
+          "type": "string"
+        },
+        "containingMode": {
+          "$ref": "#/$defs/ContainingMode"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "captionsContaining"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "levelName",
+        "token",
+        "containingMode",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "ContainingMode": {
+      "type": "string",
+      "enum": [
+        "endsWith",
+        "startsWith",
+        "contains",
+        "doesNotStartWith",
+        "doesNotEndWith",
+        "doesNotContain"
+      ]
+    },
+    "FilterOnExistenceOfValue": {
+      "description": "A filter on the members of a level of a hierarchy with an existing value for the given measure.",
+      "type": "object",
+      "properties": {
+        "doesExist": {
+          "type": "boolean"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "measureName": {
+          "$ref": "#/$defs/MeasureName"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "existenceOfValue"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "doesExist",
+        "levelName",
+        "measureName",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnRecentDates": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "recentDates"
+          ]
+        },
+        "numberOfRecentDates": {
+          "type": "number"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "numberOfRecentDates",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnMembers": {
+      "description": "A filter on explicitly defined members of a hierarchy.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "includeAllMembers": {
+          "type": "boolean"
+        },
+        "selectionMode": {
+          "type": "string",
+          "enum": [
+            "single",
+            "multiple"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "members"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "members",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterOnTimePeriodToDate": {
+      "description": "A filter on a range of dates from the beginning of the selected time period (for example month, quarter or year) to the current date.\nOnly available for hierarchies of type `time`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "timePeriodToDate"
+          ]
+        },
+        "timePeriod": {
+          "$ref": "#/$defs/TimePeriod"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "timePeriod",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "TimePeriod": {
+      "description": "A unit of calendar time.",
+      "type": "string",
+      "enum": [
+        "day",
+        "week",
+        "month",
+        "quarter",
+        "year"
+      ]
+    },
+    "FilterOnPreviousOrNextTimePeriods": {
+      "description": "A filter on a range of dates relative to the current date, either in the past or future, for a specified number of days, weeks, quarters, months or years.\nOnly available for hierarchies of type `time`.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "previousOrNextTimePeriods"
+          ]
+        },
+        "timePeriod": {
+          "$ref": "#/$defs/TimePeriod"
+        },
+        "previousOrNextMode": {
+          "$ref": "#/$defs/PreviousOrNextMode"
+        },
+        "numberOfTimePeriods": {
+          "type": "number"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "timePeriod",
+        "previousOrNextMode",
+        "numberOfTimePeriods",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "PreviousOrNextMode": {
+      "type": "string",
+      "enum": [
+        "previous",
+        "next"
+      ]
+    },
+    "FilterOnDaysOfWeek": {
+      "description": "A {@link FilterOnSeasonalPattern} on days of the week.",
+      "type": "object",
+      "properties": {
+        "periodType": {
+          "type": "string",
+          "enum": [
+            "dayOfWeek"
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DayOfWeek"
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "seasonalPattern"
+          ]
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "periodType",
+        "periods",
+        "type",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "DayOfWeek": {
+      "description": "A day of the week, from `1` (Sunday) to `7` (Saturday).",
+      "type": "number",
+      "enum": [
+        1,
+        2,
+        6,
+        5,
+        4,
+        3,
+        7
+      ]
+    },
+    "FilterOnMonthsOfYear": {
+      "description": "A {@link FilterOnSeasonalPattern} on months of the year.",
+      "type": "object",
+      "properties": {
+        "periodType": {
+          "type": "string",
+          "enum": [
+            "monthOfYear"
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MonthOfYear"
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "seasonalPattern"
+          ]
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "periodType",
+        "periods",
+        "type",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "MonthOfYear": {
+      "description": "A month of the year, from `1` (January) to `12` (December).",
+      "type": "number",
+      "enum": [
+        1,
+        2,
+        6,
+        5,
+        4,
+        3,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "FilterOnQuartersOfYear": {
+      "description": "A {@link FilterOnSeasonalPattern} on quarters of the year.",
+      "type": "object",
+      "properties": {
+        "periodType": {
+          "type": "string",
+          "enum": [
+            "quarterOfYear"
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuarterOfYear"
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "seasonalPattern"
+          ]
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "periodType",
+        "periods",
+        "type",
+        "levelName",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "QuarterOfYear": {
+      "description": "A quarter of the year, from `1` (Q1) to `4` (Q4).",
+      "type": "number",
+      "enum": [
+        1,
+        2,
+        4,
+        3
+      ]
+    },
+    "FilterOnDateRange": {
+      "description": "A filter on a range of dates (only available for hierarchies of type `time`).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "dateRange"
+          ]
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "isRollingDate": {
+          "type": "boolean"
+        },
+        "isSingleDate": {
+          "type": "boolean"
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "levelName",
+        "isRollingDate",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "CustomFilter": {
+      "type": "object",
+      "properties": {
+        "mdx": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "custom"
+          ]
+        },
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "isExclusionFilter": {
+          "type": "boolean"
+        },
+        "nonVisualTotals": {
+          "description": "When the filter's hierarchy is expressed on an axis, controls whether its totals include the contribution of filtered out members.\n- When `true`, totals include the contribution of all members.\n- When `false` (default), totals only include the contribution of the members yielded by the filter.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mdx",
+        "type",
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "FilterFolder": {
+      "description": "A dynamic group of filters corresponding to the saved filter folder identified by `id`.",
+      "type": "object",
+      "properties": {
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedFilterWidth": {
+          "type": "number"
+        },
+        "id": {
+          "description": "The id representing the folder in the Content Server.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "HierarchyCoordinates": {
+      "description": "The dimension and hierarchy names identifying a hierarchy in a cube.",
+      "type": "object",
+      "properties": {
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        }
+      },
+      "required": [
+        "dimensionName",
+        "hierarchyName"
+      ],
+      "additionalProperties": false
+    },
+    "QueryContextEntry": {
+      "description": "A piece of a query's context.\nAllows to parametrize the behavior of Atoti Server when it answers the query.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "DashboardPageState": {
+      "description": "The state of a dashboard page.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Filter"
+          }
+        },
+        "filterFolders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterFolder"
+          }
+        },
+        "queryContext": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QueryContextEntry"
+          }
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/WidgetState"
+          }
+        },
+        "layout": {
+          "$ref": "#/$defs/Layout"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "recursive"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "content",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    "Layout": {
+      "description": "Atoti UI dashboard page layout\nTree of widgets, not necessarily binary.\nAllows a more intuitive widget resizing behavior than the ActiveUI 4 binary layout.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Layout"
+              },
+              {
+                "$ref": "#/$defs/LayoutLeaf"
+              }
+            ]
+          }
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        "size": {
+          "description": "The width of this layout in a `row` parent, or its height in a `column` parent, as a share of the parent.\nWhen absent, an equal share of what the sized siblings leave.\nIgnored on the root layout.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "children",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "LayoutLeaf": {
+      "type": "object",
+      "properties": {
+        "leafKey": {
+          "type": "string"
+        },
+        "size": {
+          "description": "The width of this widget in a `row` parent, or its height in a `column` parent, as a share of the parent.\nWhen absent, an equal share of what the sized siblings leave.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "leafKey"
+      ],
+      "additionalProperties": false
+    },
+    "PageGroup": {
+      "description": "A named and colored set of consecutive dashboard pages.\n`range` holds the indices of the group's first and last pages in {@link DashboardState.pagesOrder}, bounds included.\nA collapsed group hides the tabs of the pages it contains.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/Range"
+        },
+        "isCollapsed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "color",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "Range": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "React.CSSProperties": {
+      "type": "object",
+      "description": "The CSS properties that the `style` prop of React takes, keyed in camelCase, such as `{ \"fontWeight\": \"bold\" }`."
+    },
+    "WidgetBehavior": {
+      "description": "The state associated with exploring a widget's behavior.",
+      "type": "object",
+      "properties": {
+        "investigations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Investigation"
+          }
+        },
+        "actionHandler": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "configuration": {}
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Investigation": {
+      "description": "Properties required to perform an investigation on a widget.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the investigation.",
+          "type": "string"
+        },
+        "dashboardId": {
+          "description": "The id of the dashboard in which the template page for the investigation is defined.",
+          "type": "string"
+        },
+        "pageKey": {
+          "description": "The page key associated with the page used for the investigation.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dashboardId"
+      ],
+      "additionalProperties": false
+    },
+    "SerializedDataVisualizationWidgetMapping": {
+      "description": "The attributes to fields mapping, specific to a given type of data visualization widget.\nContains serialized fields.\nThe query of the widget crossjoins the fields of the attributes on the same axis, in the order of the mapping.\nIt holds the measures of the numeric attributes in one set, laid out along the attribute holding `ALL_MEASURES`, such as `rows` or `columns`.\nWithout `ALL_MEASURES`, this set is on `COLUMNS`.",
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/FieldUniqueName"
+        }
+      }
+    },
+    "FieldUniqueName": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ALL_MEASURES"
+          ]
+        },
+        {
+          "$ref": "#/$defs/LevelUniqueName"
+        },
+        {
+          "$ref": "#/$defs/MeasureUniqueName"
+        },
+        {
+          "$ref": "#/$defs/KpiPropertyIdentifier"
+        },
+        {
+          "$ref": "#/$defs/NamedSetUniqueName"
+        },
+        {
+          "$ref": "#/$defs/ExpansionChain"
+        }
+      ]
+    },
+    "LevelUniqueName": {
+      "description": "The unique identifier of a level in a cube.",
+      "type": "string",
+      "pattern": "^\\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\]$",
+      "examples": [
+        "[Booking].[Desk].[BusinessUnit]"
+      ]
+    },
+    "MeasureUniqueName": {
+      "description": "The unique identifier of a measure in a cube.",
+      "type": "string",
+      "pattern": "^\\[Measures\\]\\.\\[(?:[^\\]]|\\]\\])+\\]$",
+      "examples": [
+        "[Measures].[pnl.SUM]"
+      ]
+    },
+    "KpiPropertyIdentifier": {
+      "description": "A property of a KPI and its underlying measure.\nA query fetches the property through its underlying measure, such as `[Measures].[pnl.SUM]`.",
+      "type": "string",
+      "pattern": "^(?:KPIValue|KPIGoal|KPIStatus|KPITrend|KPIStart|KPIExpiry)\\(.+\\): .+$",
+      "examples": [
+        "KPIStatus(my KPI): pnl.SUM"
+      ]
+    },
+    "NamedSetUniqueName": {
+      "description": "The unique identifier of a named set in a cube.",
+      "type": "string",
+      "pattern": "^\\[(?:[^\\]]|\\]\\])+\\]$",
+      "examples": [
+        "[Top2Underlyings]"
+      ]
+    },
+    "ExpansionChain": {
+      "description": "Level unique names where each level expands into the next one.\nLevels of different hierarchies make a composite hierarchy of these levels.\nTwo levels of the same hierarchy expand it from the first level down to the second.\nThe levels in between are expanded too, without being listed.\nThe query of the widget holds the first level of the chain.\nFor instance, before any expansion, the query of `[Currency].[Currency].[Currency] => [Booking].[Desk].[LegalEntity]` holds `Hierarchize(Descendants({[Currency].[Currency].[ALL].[AllMember]}, 1, SELF_AND_BEFORE))`.\nAfter expanding `EUR`, it holds `Hierarchize(Union(Crossjoin(Descendants({[Currency].[Currency].[ALL].[AllMember]}, 1, SELF_AND_BEFORE), [Booking].[Desk].DefaultMember), Crossjoin([Currency].[Currency].[AllMember].[EUR], Hierarchize(Descendants({[Booking].[Desk].[ALL].[AllMember]}, 1, SELF_AND_BEFORE)))))`.",
+      "type": "string",
+      "pattern": "^\\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\](?: => \\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\]\\.\\[(?:[^\\]]|\\]\\])+\\])+$",
+      "examples": [
+        "[Currency].[Currency].[Currency] => [Booking].[Desk].[Desk]",
+        "[Booking].[Desk].[LegalEntity] => [Booking].[Desk].[BusinessUnit]",
+        "[Booking].[Desk].[LegalEntity] => [Booking].[Desk].[Desk]",
+        "[Booking].[Desk].[Desk] => [Booking].[Desk].[BookId] => [Currency].[Currency].[Currency]"
+      ]
+    },
+    "PartialQuerystring": {
+      "type": "object",
+      "properties": {
+        "mdx": {
+          "description": "Query to execute.",
+          "type": "string"
+        },
+        "context": {
+          "description": "Context values usable as input for server-side calculations. E.g. the confidence level for value at risk calculation.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ranges": {
+          "description": "Ranges of positions that should be returned by the server. E.g. \"only return the first 100 rows and the first 20 columns\".",
+          "type": "object",
+          "properties": {
+            "0": {
+              "$ref": "#/$defs/Range"
+            },
+            "1": {
+              "$ref": "#/$defs/Range"
+            },
+            "2": {
+              "$ref": "#/$defs/Range"
+            },
+            "3": {
+              "$ref": "#/$defs/Range"
+            },
+            "4": {
+              "$ref": "#/$defs/Range"
+            },
+            "-1": {
+              "$ref": "#/$defs/Range"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "updateMode": {
+          "description": "Whether the query is only run once, or kept open in order to receive real-time updates.",
+          "type": "string",
+          "enum": [
+            "once",
+            "realTime"
+          ]
+        },
+        "transform": {
+          "description": "Client-side transformations to apply to the data returned by Atoti Server for this query.",
+          "$ref": "#/$defs/Transform"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Transform": {
+      "description": "Client-side transformations to apply to the data returned by Atoti Server for this query.",
+      "type": "object",
+      "properties": {
+        "membersOrder": {
+          "description": "The order of members for specific levels.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "memberAliases": {
+          "description": "Aliases overriding the displayed caption of specific members, keyed by member unique name.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "SerializedDataOverrides": {
+      "type": "object",
+      "properties": {
+        "additionalTraces": {
+          "description": "Static traces appended to the computed ones.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlotlyAttributes"
+          }
+        },
+        "commonTraceOverride": {
+          "description": "Attributes applied to every computed trace.",
+          "$ref": "#/$defs/PlotlyAttributes"
+        },
+        "overridesByTraceIndex": {
+          "description": "Attributes applied to the computed trace at the same index, over `commonTraceOverride`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlotlyAttributes"
+          }
+        },
+        "overridesByTraceKey": {
+          "description": "Attributes applied to the computed trace with the same key, over `overridesByTraceIndex`.\nThe key of a trace joins the members it represents, such as `[pnl.SUM], [AllMember].[DeskB]`.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/PlotlyAttributes"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PlotlyAttributes": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {}
+    },
+    "SerializedPlotlyOverrides": {
+      "description": "Overrides of the Plotly chart of the widget, taking precedence over the computed attributes.\nThe types at https://unpkg.com/@types/plotly.js@2.35.13/index.d.ts (about 100 KB, or 25,000 tokens) describe the attributes: `Layout` for `layout`, `Config` for `config`, and `PlotData` for the traces.",
+      "type": "object",
+      "properties": {
+        "data": {
+          "description": "Overrides of the traces computed from the query of the widget.",
+          "$ref": "#/$defs/SerializedDataOverrides"
+        },
+        "layout": {
+          "description": "Layout attributes, taking precedence over the computed ones.",
+          "$ref": "#/$defs/PlotlyAttributes"
+        },
+        "config": {
+          "description": "Config options, taking precedence over the computed ones.",
+          "$ref": "#/$defs/PlotlyAttributes"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AWidgetState": {
+      "type": "object",
+      "properties": {
+        "isFullScreen": {
+          "type": "boolean"
+        },
+        "isTitleBarVisible": {
+          "type": "boolean"
+        },
+        "titleBar": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "$ref": "#/$defs/React.CSSProperties"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Filter"
+          }
+        },
+        "filterFolders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterFolder"
+          }
+        },
+        "queryContext": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QueryContextEntry"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "widgetKey": {
+          "type": "string"
+        },
+        "behavior": {
+          "$ref": "#/$defs/WidgetBehavior"
+        }
+      },
+      "required": [
+        "widgetKey"
+      ]
+    },
+    "DataVisualizationWidgetState": {
+      "type": "object",
+      "properties": {
+        "mapping": {
+          "$ref": "#/$defs/SerializedDataVisualizationWidgetMapping"
+        },
+        "switchedTo": {
+          "type": "string"
+        },
+        "serverKey": {
+          "type": "string"
+        },
+        "query": {
+          "description": "The query fetching the data of the widget.\nIts `mdx` is a `SELECT`, or a `DRILLTHROUGH` in a drillthrough widget.\nIn a widget with a `mapping`, the `SELECT` fetches exactly the fields of the mapping.\nWithout `mdx`, the widget sends no query and shows no data.\nUnless `areFiltersDrivenByMdx` is `true`, the widget replaces the filters of `mdx` before sending the query, so a filter written there has no effect.",
+          "$ref": "#/$defs/PartialQuerystring"
+        },
+        "areFiltersDrivenByMdx": {
+          "description": "Whether the filters applied to the query when it is sent to the server are driven by:\n- `true`: `widgetState.query.mdx`.\n  It allows users to write filters as they like in the query tab.\n  The filters of the dashboard, the page, and the widget then do not apply.\n- `false`: `dashboardState.filters`, `pageState.filters`, and `widgetState.filters`.\n  It allows a single source of truth for dashboard and page filters, preventing bugs.\n\nDefaults to `false`.\n\nIn practice it is set to `true` when the user submits an MDX query in the query tab.\nIt is set to `false` when filters are changed using other UI elements, such as the content or filters tab.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mapping",
+        "query",
+        "widgetKey"
+      ],
+      "if": {
+        "properties": {
+          "mapping": {
+            "not": {
+              "additionalProperties": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        "required": [
+          "mapping"
+        ]
+      },
+      "then": {
+        "properties": {
+          "query": {
+            "required": [
+              "mdx"
+            ]
+          }
+        }
+      }
+    },
+    "WidgetState": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AWidgetState"
+        },
+        {
+          "$ref": "#/$defs/WidgetStateByPlugin"
+        }
+      ]
+    },
+    "WidgetStateByPlugin": {
+      "$defs": {
+        "pivot-table": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "columnWidths": {
+                  "description": "The widths of columns that have been resized, in pixels.",
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "hiddenColumns": {
+                  "description": "The tuple keys identifying the columns that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hiddenFrozenRows": {
+                  "description": "The level coordinates identifying the frozen rows that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "behavior": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionTableWidgetBehavior"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStyleTableWidgetStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array"
+                    },
+                    "columns": {
+                      "type": "array"
+                    },
+                    "measures": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "tree-table": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "columnWidths": {
+                  "description": "The widths of columns that have been resized, in pixels.",
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "hiddenColumns": {
+                  "description": "The tuple keys identifying the columns that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hiddenFrozenRows": {
+                  "description": "The level coordinates identifying the frozen rows that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "behavior": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionTableWidgetBehavior"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStyleTableWidgetStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array"
+                    },
+                    "columns": {
+                      "type": "array"
+                    },
+                    "measures": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "table": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "columnWidths": {
+                  "description": "The widths of columns that have been resized, in pixels.",
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "hiddenColumns": {
+                  "description": "The tuple keys identifying the columns that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hiddenFrozenRows": {
+                  "description": "The level coordinates identifying the frozen rows that have been hidden.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "behavior": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionTableWidgetBehavior"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStyleTableWidgetStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array"
+                    },
+                    "columns": {
+                      "type": "array"
+                    },
+                    "measures": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "kpi": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "comparison": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/HierarchyCoordinates"
+                    },
+                    {
+                      "$ref": "#/$defs/AtotiMainAppExtensionSubmittedKpiComparison"
+                    }
+                  ]
+                },
+                "titles": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStyleKpiWidgetStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array"
+                    },
+                    "columns": {
+                      "type": "array"
+                    },
+                    "measures": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-line-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "secondaryValues": {
+                      "type": "array"
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-area-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "secondaryValues": {
+                      "type": "array"
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-stacked-area-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-100-stacked-area-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-stacked-column-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-clustered-column-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-100-stacked-column-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-columns-and-lines-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "columnValues": {
+                      "type": "array"
+                    },
+                    "lineValues": {
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-stacked-bar-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "yAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-clustered-bar-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "yAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-100-stacked-bar-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "yAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "stackBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-pie-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyPieStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "sliceBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-donut-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyPieStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "sliceBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-scatter-plot": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xValues": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "yValues": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "size": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "color": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-radar-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "axis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array"
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-waterfall-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-sunburst-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "sliceBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-bullet-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "minimum": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "maximum": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "goal": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-gauge-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "minimum": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "maximum": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "goal": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-tree-map": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "groupBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "splitBy": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array"
+                    },
+                    "horizontalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "verticalSubplots": {
+                      "description": "On the MDX `COLUMNS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "plotly-3d-surface-chart": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DataVisualizationWidgetState"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "plotly": {
+                  "$ref": "#/$defs/SerializedPlotlyOverrides"
+                },
+                "subplotLimits": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSubplotLimits"
+                },
+                "visibleSubTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/LevelUniqueName"
+                  }
+                },
+                "visibleGrandTotals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/AtotiMainAppExtensionAxisId"
+                  }
+                },
+                "isInExpandMode": {
+                  "description": "Whether the chart is in \"drill down mode\". When in drill down mode, the user can click a bar in order to filter on it and drill deeper into its children.",
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/AtotiMainAppExtensionSerializedStylePlotlyStyle"
+                }
+              },
+              "required": [
+                "mapping",
+                "query",
+                "widgetKey"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "xAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "yAxis": {
+                      "description": "On the MDX `ROWS` axis.",
+                      "type": "array",
+                      "maxItems": 1
+                    },
+                    "values": {
+                      "type": "array",
+                      "maxItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "quick-filter": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "checkbox",
+                "radio",
+                "select",
+                "multi-select",
+                "tree",
+                "calendar"
+              ]
+            },
+            "levelCoordinates": {
+              "$ref": "#/$defs/AtotiMainAppExtensionLevelCoordinates"
+            },
+            "serverKey": {
+              "type": "string"
+            },
+            "cubeName": {
+              "type": "string"
+            },
+            "query": {
+              "type": "object",
+              "properties": {
+                "updateMode": {
+                  "type": "string",
+                  "enum": [
+                    "once",
+                    "realTime"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "widgetKey"
+          ]
+        },
+        "drillthrough-table": {
+          "type": "object",
+          "properties": {
+            "serverKey": {
+              "type": "string"
+            },
+            "query": {
+              "description": "The query fetching the data of the widget.\nIts `mdx` is a `SELECT`, or a `DRILLTHROUGH` in a drillthrough widget.\nIn a widget with a `mapping`, the `SELECT` fetches exactly the fields of the mapping.\nWithout `mdx`, the widget sends no query and shows no data.\nUnless `areFiltersDrivenByMdx` is `true`, the widget replaces the filters of `mdx` before sending the query, so a filter written there has no effect.",
+              "$ref": "#/$defs/PartialQuerystring"
+            },
+            "areFiltersDrivenByMdx": {
+              "description": "Whether the filters applied to the query when it is sent to the server are driven by:\n- `true`: `widgetState.query.mdx`.\n  It allows users to write filters as they like in the query tab.\n  The filters of the dashboard, the page, and the widget then do not apply.\n- `false`: `dashboardState.filters`, `pageState.filters`, and `widgetState.filters`.\n  It allows a single source of truth for dashboard and page filters, preventing bugs.\n\nDefaults to `false`.\n\nIn practice it is set to `true` when the user submits an MDX query in the query tab.\nIt is set to `false` when filters are changed using other UI elements, such as the content or filters tab.",
+              "type": "boolean"
+            },
+            "shouldUseDefaultColumns": {
+              "description": "Whether the columns specified in the `drillthrough.defaultSelectedColumns` setting are used in the drillthrough query.\nIt is useful when performing a drillthrough from another widget, as it allows to create the drillthrough widget right away, while triggering the query only once the default columns have been fetched.",
+              "type": "boolean"
+            },
+            "initialCubeName": {
+              "description": "The cube targeted by the drillthrough widget by default when `widgetState.query.mdx` is `undefined`.\nIt is useful when performing a drillthrough from another widget, to make sure that the drillthrough targets the same cube and returns the right corresponding columns.",
+              "type": "string"
+            },
+            "columnWidths": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "sort": {
+              "type": "object",
+              "properties": {
+                "orderMode": {
+                  "type": "string",
+                  "enum": [
+                    "ASC",
+                    "DESC"
+                  ]
+                },
+                "drillthroughColumnUniqueName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orderMode",
+                "drillthroughColumnUniqueName"
+              ],
+              "additionalProperties": false
+            },
+            "style": {
+              "$ref": "#/$defs/AtotiMainAppExtensionSerializedStyleTableWidgetStyle"
+            }
+          },
+          "required": [
+            "query",
+            "widgetKey"
+          ]
+        },
+        "database": {
+          "type": "object",
+          "properties": {
+            "serverKey": {
+              "description": "The key of the Atoti server whose database is browsed.",
+              "type": "string"
+            },
+            "branchName": {
+              "description": "The selected branch of the database.",
+              "type": "string"
+            },
+            "tableName": {
+              "description": "The selected table.",
+              "type": "string"
+            },
+            "pageSize": {
+              "description": "The number of rows displayed per page.",
+              "type": "number"
+            },
+            "selectedColumnNames": {
+              "description": "The names of the visible columns, keyed by table.",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "columnWidths": {
+              "description": "The column widths, keyed by table then column.",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "widgetKey"
+          ]
+        }
+      },
+      "properties": {
+        "widgetKey": {
+          "enum": [
+            null,
+            "pivot-table",
+            "tree-table",
+            "table",
+            "kpi",
+            "plotly-line-chart",
+            "plotly-area-chart",
+            "plotly-stacked-area-chart",
+            "plotly-100-stacked-area-chart",
+            "plotly-stacked-column-chart",
+            "plotly-clustered-column-chart",
+            "plotly-100-stacked-column-chart",
+            "plotly-columns-and-lines-chart",
+            "plotly-stacked-bar-chart",
+            "plotly-clustered-bar-chart",
+            "plotly-100-stacked-bar-chart",
+            "plotly-pie-chart",
+            "plotly-donut-chart",
+            "plotly-scatter-plot",
+            "plotly-radar-chart",
+            "plotly-waterfall-chart",
+            "plotly-sunburst-chart",
+            "plotly-bullet-chart",
+            "plotly-gauge-chart",
+            "plotly-tree-map",
+            "plotly-3d-surface-chart",
+            "quick-filter",
+            "drillthrough-table",
+            "database"
+          ]
+        }
+      },
+      "allOf": [
+        true,
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "pivot-table"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/pivot-table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "tree-table"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/tree-table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "kpi"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/kpi"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-line-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-line-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-area-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-area-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-stacked-area-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-stacked-area-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-100-stacked-area-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-100-stacked-area-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-stacked-column-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-stacked-column-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-clustered-column-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-clustered-column-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-100-stacked-column-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-100-stacked-column-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-columns-and-lines-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-columns-and-lines-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-stacked-bar-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-stacked-bar-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-clustered-bar-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-clustered-bar-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-100-stacked-bar-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-100-stacked-bar-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-pie-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-pie-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-donut-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-donut-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-scatter-plot"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-scatter-plot"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-radar-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-radar-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-waterfall-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-waterfall-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-sunburst-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-sunburst-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-bullet-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-bullet-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-gauge-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-gauge-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-tree-map"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-tree-map"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "plotly-3d-surface-chart"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/plotly-3d-surface-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "quick-filter"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/quick-filter"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "drillthrough-table"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/drillthrough-table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "widgetKey": {
+                "const": "database"
+              }
+            },
+            "required": [
+              "widgetKey"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/WidgetStateByPlugin/$defs/database"
+          }
+        }
+      ]
+    },
+    "AtotiMainAppExtensionTableWidgetBehavior": {
+      "description": "The behavior attribute of a table widget state.",
+      "type": "object",
+      "properties": {
+        "focusCell": {
+          "description": "Whether hovering or clicking a cell highlights its full row and column.",
+          "type": "boolean"
+        },
+        "focusCellShape": {
+          "description": "The shape of the focus cell highlight when a cell is clicked.\nDefaults to `\"both\"`.",
+          "type": "string",
+          "enum": [
+            "both",
+            "column",
+            "row"
+          ]
+        },
+        "highlightEditedCells": {
+          "description": "Whether the cells displaying content edited by the user are highlighted.\nDefaults to the `table.highlightEditedCells` setting.",
+          "type": "boolean"
+        },
+        "investigations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Investigation"
+          }
+        },
+        "actionHandler": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "configuration": {}
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionSerializedStyleTableWidgetStyle": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "The overall spacing within the table.\nDrives default row heights and column widths.\nColumns can then be resized individually.",
+          "type": "string",
+          "enum": [
+            "medium",
+            "large",
+            "small"
+          ]
+        },
+        "areTooltipsVisible": {
+          "description": "Whether tooltips are accessible on numeric cells.",
+          "type": "boolean"
+        },
+        "areStatisticsVisible": {
+          "description": "Whether statistics about the current cell selection are visible below the table, when one or more table cells are selected.",
+          "type": "boolean"
+        },
+        "wrapHeaders": {
+          "description": "Whether the text content of table headers wrap to the next line if it contains multiple words and is too long, or if sticks to a single line and has an ellipsis instead.",
+          "type": "boolean"
+        },
+        "areRowNumbersVisible": {
+          "description": "Whether row numbers are visible.\nRow numbers allow to select an entire row.\nWhen they are visible, a button in the top left corner of the table allows to select all the cells of the table.",
+          "type": "boolean"
+        },
+        "areColumnNumbersVisible": {
+          "description": "Whether column numbers are visible.\nColumn numbers display Excel-style letters (A, B, C, ..., AA, AB, ...) above the table headers.",
+          "type": "boolean"
+        },
+        "tupleImpactingRowStyle": {
+          "description": "The tuple representing the column whose conditional formatting impacts row styles.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cells": {
+          "description": "Styles attached to specific ranges of cells within the table.\nEach entry maps a range of cells (in absolute grid coordinates) to a CSS style to apply on them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AtotiMainAppExtensionTableRangeStyle"
+          }
+        },
+        "totals": {
+          "description": "The totals formatting of the table.\nWithout it, the table takes its whole totals formatting from the `formatting.totals` settings.",
+          "$ref": "#/$defs/AtotiMainAppExtensionTotalsFormatting"
+        },
+        "measures": {
+          "$ref": "#/$defs/AtotiMainAppExtension__default__TableFieldStyleundefinedmeasureNamestringTableFieldStyle"
+        },
+        "tuples": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        },
+        "headers": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionTableRangeStyle": {
+      "description": "Style, attached to a given range of cells within a table.",
+      "type": "object",
+      "properties": {
+        "range": {
+          "$ref": "#/$defs/AtotiMainAppExtensionRange2D"
+        },
+        "style": {
+          "$ref": "#/$defs/React.CSSProperties"
+        }
+      },
+      "required": [
+        "range",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionRange2D": {
+      "description": "A 2D {@link Range}.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "$ref": "#/$defs/Range"
+        },
+        "rows": {
+          "$ref": "#/$defs/Range"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionTotalsFormatting": {
+      "description": "The formatting of the rows or columns of the given axis, by level.\nWithout `axis`, `appliesTo` and `levels`, the table takes them from the `formatting.totals` settings.\nWith any of them, the other ones take their defaults.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the totals are formatted, true by default.",
+          "type": "boolean"
+        },
+        "axis": {
+          "description": "`\"rows\"` by default.",
+          "type": "string",
+          "enum": [
+            "rows",
+            "columns"
+          ]
+        },
+        "appliesTo": {
+          "description": "`\"headerAndBody\"` by default.",
+          "type": "string",
+          "enum": [
+            "header",
+            "headerAndBody"
+          ]
+        },
+        "levels": {
+          "description": "`levels[0]` formats the grand total, and `levels[n]` formats the rows or columns at level `n`, leaves included.\nEmpty by default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtension__default__TableFieldStyleundefinedmeasureNamestringTableFieldStyle": {
+      "type": "object",
+      "properties": {
+        "__default__": {
+          "description": "The style applied to every measure by default.\nStyle properties of individual measures are merged on top.",
+          "$ref": "#/$defs/AtotiMainAppExtensionTableFieldStyle"
+        }
+      },
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/AtotiMainAppExtensionTableFieldStyle"
+      }
+    },
+    "AtotiMainAppExtensionTableFieldStyle": {
+      "description": "The formatting state attached to a field displayed in a table.",
+      "type": "object",
+      "properties": {
+        "numberOfDecimals": {
+          "type": "number"
+        },
+        "numberFormat": {
+          "type": "string",
+          "enum": [
+            "number",
+            "thousands",
+            "millions",
+            "percentage",
+            "billions"
+          ]
+        },
+        "dateFormat": {
+          "type": "string"
+        },
+        "justifyContent": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/React.CSSProperties"
+        },
+        "conditional": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AtotiMainAppExtensionConditionalStyle"
+          }
+        },
+        "doesConditionalFormattingApplyToFullRow": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionConditionalStyle": {
+      "description": "Contains a conditional format and the conditions under which to apply it.\nThe condition is described with 1 or 2 keys.\nWhen there are 2 keys, they are necessarily a pair of lt(e)/gt(e), matching all values between or outside 2 limits.",
+      "type": "object",
+      "properties": {
+        "style": {
+          "$ref": "#/$defs/React.CSSProperties"
+        },
+        "gt": {
+          "type": "number"
+        },
+        "gte": {
+          "type": "number"
+        },
+        "lt": {
+          "type": "number"
+        },
+        "lte": {
+          "type": "number"
+        },
+        "eq": {
+          "type": "number"
+        },
+        "neq": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionSubmittedKpiComparison": {
+      "type": "object",
+      "properties": {
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "referenceMemberNamePath": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/$defs/AtotiMainAppExtensionDynamicMemberNamePath"
+            }
+          ]
+        },
+        "comparedMemberNamePath": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/$defs/AtotiMainAppExtensionDynamicMemberNamePath"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dimensionName",
+        "hierarchyName",
+        "referenceMemberNamePath",
+        "comparedMemberNamePath"
+      ],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionDynamicMemberNamePath": {
+      "type": "object",
+      "properties": {
+        "isDynamic": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "CurrentMember",
+            "NextMember"
+          ]
+        }
+      },
+      "required": [
+        "isDynamic",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionSerializedStyleKpiWidgetStyle": {
+      "type": "object",
+      "properties": {
+        "isDifferenceInPercentage": {
+          "description": "Whether KPI difference values are displayed as a percentage.",
+          "type": "boolean"
+        },
+        "size": {
+          "description": "The size of the KPI tiles.\nDrives the default value font size and tile dimensions.",
+          "type": "string",
+          "enum": [
+            "medium",
+            "large",
+            "small"
+          ]
+        },
+        "measures": {
+          "$ref": "#/$defs/AtotiMainAppExtension__default__AFieldStyleundefinedmeasureNamestringAFieldStyle"
+        },
+        "tuples": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        },
+        "headers": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtension__default__AFieldStyleundefinedmeasureNamestringAFieldStyle": {
+      "type": "object",
+      "properties": {
+        "__default__": {
+          "description": "The style applied to every measure by default.\nStyle properties of individual measures are merged on top.",
+          "$ref": "#/$defs/AtotiMainAppExtensionAFieldStyle"
+        }
+      },
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/AtotiMainAppExtensionAFieldStyle"
+      }
+    },
+    "AtotiMainAppExtensionAFieldStyle": {
+      "description": "The style applied to the values of a {@link Measure} or the members of a {@link Hierarchy} in the target widget.",
+      "type": "object",
+      "properties": {
+        "numberOfDecimals": {
+          "type": "number"
+        },
+        "numberFormat": {
+          "type": "string",
+          "enum": [
+            "number",
+            "thousands",
+            "millions",
+            "percentage",
+            "billions"
+          ]
+        },
+        "dateFormat": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionSubplotLimits": {
+      "description": "Maximum number of subplots that will be displayed horizontally and vertically.",
+      "type": "object",
+      "properties": {
+        "horizontal": {
+          "type": "number"
+        },
+        "vertical": {
+          "type": "number"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionAxisId": {
+      "type": "number",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        -1
+      ]
+    },
+    "AtotiMainAppExtensionSerializedStylePlotlyStyle": {
+      "type": "object",
+      "properties": {
+        "areAxisTitlesVisible": {
+          "type": "boolean"
+        },
+        "isTextVisible": {
+          "description": "Whether values are displayed as text labels on chart elements.",
+          "type": "boolean"
+        },
+        "markerSize": {
+          "description": "The size of the chart markers.",
+          "type": "number"
+        },
+        "axisLabelFontSize": {
+          "description": "The font size of the labels on the axes.",
+          "type": "number"
+        },
+        "axisTicks": {
+          "description": "The tick settings of each chart axis, by name of the widget attribute displayed on the axis.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/AtotiMainAppExtensionAxisTicks"
+          }
+        },
+        "hasSingleScale": {
+          "description": "Used for Plotly \"Columns and lines\" charts.\nThis indicates whether there is a single scale used between the columns and line values on the y-axes.\nIf set to false, two different scales are used for the y-axes.",
+          "type": "boolean"
+        },
+        "measures": {
+          "$ref": "#/$defs/AtotiMainAppExtension__default__(AFieldStyleConditionalStyles)undefinedmeasureNamestringAFieldStyleConditionalStyles"
+        },
+        "tuples": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        },
+        "headers": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionAxisTicks": {
+      "description": "How the ticks of a chart axis are placed.\nAn axis without such settings gets the ticks chosen by Plotly.\nWith `step`, a tick marks every `step` members on a category axis.\nOn a numeric axis, it marks every `step` units.\nWith `timeStep`, a tick marks every `step` `unit`s.\nA time axis ignores `step`, and the other axes ignore `timeStep`.\nA step smaller than the smallest step of the axis draws ticks at the smallest step.\nThe smallest step depends on the range of the axis.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "step"
+              ]
+            },
+            "step": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "mode",
+            "step"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "timeStep"
+              ]
+            },
+            "step": {
+              "type": "number"
+            },
+            "unit": {
+              "$ref": "#/$defs/TimePeriod"
+            }
+          },
+          "required": [
+            "mode",
+            "step",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AtotiMainAppExtension__default__(AFieldStyleConditionalStyles)undefinedmeasureNamestringAFieldStyleConditionalStyles": {
+      "type": "object",
+      "properties": {
+        "__default__": {
+          "description": "The style applied to every measure by default.\nStyle properties of individual measures are merged on top.",
+          "$ref": "#/$defs/AtotiMainAppExtensionAFieldStyleConditionalStyles"
+        }
+      },
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/AtotiMainAppExtensionAFieldStyleConditionalStyles"
+      }
+    },
+    "AtotiMainAppExtensionAFieldStyleConditionalStyles": {
+      "type": "object",
+      "properties": {
+        "numberOfDecimals": {
+          "type": "number"
+        },
+        "numberFormat": {
+          "type": "string",
+          "enum": [
+            "number",
+            "thousands",
+            "millions",
+            "percentage",
+            "billions"
+          ]
+        },
+        "dateFormat": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/React.CSSProperties"
+        },
+        "conditional": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AtotiMainAppExtensionConditionalStyle"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionSerializedStylePlotlyPieStyle": {
+      "type": "object",
+      "properties": {
+        "textIncludesMemberNames": {
+          "description": "Whether the caption of each slice includes the name of the member it represents.",
+          "type": "boolean"
+        },
+        "areAxisTitlesVisible": {
+          "type": "boolean"
+        },
+        "isTextVisible": {
+          "description": "Whether values are displayed as text labels on chart elements.",
+          "type": "boolean"
+        },
+        "markerSize": {
+          "description": "The size of the chart markers.",
+          "type": "number"
+        },
+        "axisLabelFontSize": {
+          "description": "The font size of the labels on the axes.",
+          "type": "number"
+        },
+        "axisTicks": {
+          "description": "The tick settings of each chart axis, by name of the widget attribute displayed on the axis.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/AtotiMainAppExtensionAxisTicks"
+          }
+        },
+        "hasSingleScale": {
+          "description": "Used for Plotly \"Columns and lines\" charts.\nThis indicates whether there is a single scale used between the columns and line values on the y-axes.\nIf set to false, two different scales are used for the y-axes.",
+          "type": "boolean"
+        },
+        "measures": {
+          "$ref": "#/$defs/AtotiMainAppExtension__default__(AFieldStyleConditionalStyles)undefinedmeasureNamestringAFieldStyleConditionalStyles"
+        },
+        "tuples": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        },
+        "headers": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": {
+            "$ref": "#/$defs/React.CSSProperties"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AtotiMainAppExtensionLevelCoordinates": {
+      "description": "The dimension, hierarchy and level names identifying a hierarchy in a cube.",
+      "type": "object",
+      "properties": {
+        "dimensionName": {
+          "$ref": "#/$defs/DimensionName"
+        },
+        "hierarchyName": {
+          "$ref": "#/$defs/HierarchyName"
+        },
+        "levelName": {
+          "$ref": "#/$defs/LevelName"
+        }
+      },
+      "required": [
+        "dimensionName",
+        "hierarchyName",
+        "levelName"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

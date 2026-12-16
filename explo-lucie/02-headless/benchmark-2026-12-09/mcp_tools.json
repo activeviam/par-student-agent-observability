@@ -1,0 +1,825 @@
+[
+  {
+    "name": "getDashboardSchema",
+    "title": "Get the dashboard schema",
+    "description": "Return the JSON Schema of a dashboard.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false,
+      "$defs": {}
+    },
+    "execution": null,
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "pages",
+            "pagesOrder"
+          ]
+        }
+      },
+      "required": [
+        "$schema",
+        "type",
+        "properties"
+      ]
+    },
+    "icons": null,
+    "annotations": {
+      "title": null,
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    },
+    "meta": null
+  },
+  {
+    "name": "getDashboardUrl",
+    "title": "Get the URL of a dashboard",
+    "description": "Return the URL of a dashboard.\nThe URL ends with the URI Template (RFC 6570) `#/dashboard/{dashboardId}{/pageKey}`.\nSo matching a URL of a dashboard against this template gives back its `dashboardId` and `pageKey`.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "pageKey": {
+          "description": "The page to open, such as `p-1` in the JSON Pointers that `queryDashboards` returns.",
+          "$ref": "#/$defs/PathSegment"
+        },
+        "dashboardId": {
+          "description": "`listDashboards` and `queryDashboards` list the dashboard IDs.",
+          "$ref": "#/$defs/PathSegment"
+        }
+      },
+      "required": [
+        "dashboardId"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "PathSegment": {
+          "type": "string",
+          "pattern": "^[^/]+$"
+        }
+      }
+    },
+    "execution": null,
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "$defs": {}
+    },
+    "icons": null,
+    "annotations": {
+      "title": null,
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    },
+    "meta": null
+  },
+  {
+    "name": "listDashboards",
+    "title": "List the dashboards",
+    "description": "Return the tree of folders and dashboards under a folder.\nSee also: `queryDashboards` to read the entries and nodes of dashboards at any depth.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "pathToFolder": {
+          "$ref": "#/$defs/PathToFolder"
+        },
+        "maxDepth": {
+          "description": "How many levels of folders to list.\n`1` lists only what the folder at `pathToFolder` holds.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "examples": [
+            2
+          ]
+        }
+      },
+      "required": [
+        "pathToFolder",
+        "maxDepth"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "PathToFolder": {
+          "description": "The path from the root to a folder: the ID of each folder on the way, ending with the ID of that folder.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PathSegment"
+          },
+          "examples": [
+            [],
+            [
+              "92i",
+              "1337"
+            ]
+          ]
+        },
+        "PathSegment": {
+          "type": "string",
+          "pattern": "^[^/]+$"
+        }
+      }
+    },
+    "execution": null,
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "truncated": {
+          "description": "Whether the output left out entries to stay short. A deeper `pathToFolder` or a smaller `maxDepth` lists fewer entries.",
+          "type": "boolean"
+        },
+        "folders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FolderEntry"
+          }
+        },
+        "dashboards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashboardEntry"
+          }
+        }
+      },
+      "required": [
+        "truncated",
+        "folders",
+        "dashboards"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "FolderEntry": {
+          "type": "object",
+          "properties": {
+            "folderId": {
+              "$ref": "#/$defs/PathSegment"
+            },
+            "children": {
+              "description": "Absent past `maxDepth`, and when `truncated` left out some entries of the folder.",
+              "$ref": "#/$defs/FolderListing"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "lastEditTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "readers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "canWrite": {
+              "type": "boolean"
+            },
+            "lastEditor": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "folderId",
+            "metadata",
+            "lastEditTime",
+            "owners",
+            "readers",
+            "canWrite",
+            "lastEditor"
+          ]
+        },
+        "PathSegment": {
+          "type": "string",
+          "pattern": "^[^/]+$"
+        },
+        "FolderListing": {
+          "type": "object",
+          "properties": {
+            "folders": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/FolderEntry"
+              }
+            },
+            "dashboards": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DashboardEntry"
+              }
+            }
+          },
+          "required": [
+            "folders",
+            "dashboards"
+          ]
+        },
+        "DashboardEntry": {
+          "description": "The entry of a dashboard.\n`queryDashboards` reads the dashboard.",
+          "type": "object",
+          "properties": {
+            "dashboardId": {
+              "description": "`getDashboardUrl` returns the URL of the dashboard.",
+              "$ref": "#/$defs/PathSegment"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "lastEditTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "readers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "canWrite": {
+              "type": "boolean"
+            },
+            "lastEditor": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dashboardId",
+            "metadata",
+            "lastEditTime",
+            "owners",
+            "readers",
+            "canWrite",
+            "lastEditor"
+          ]
+        }
+      }
+    },
+    "icons": null,
+    "annotations": {
+      "title": null,
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    },
+    "meta": null
+  },
+  {
+    "name": "queryDashboards",
+    "title": "Query the dashboards",
+    "description": "Return the entries of the dashboards that match `entryFilter`, and the nodes that `selector` selects in them.\nWith the `entryFilter` `$[?@.dashboardId == 'x7Gq']`, the `selector` `$` reads that whole dashboard, and a narrower `selector` reads parts of it.\nSee also: `listDashboards` to browse the folders and dashboards under a folder.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "pathToFolder": {
+          "description": "The folder whose dashboards, at any depth, the tool queries.\n`listDashboards` lists the folder IDs.",
+          "$ref": "#/$defs/PathToFolder"
+        },
+        "entryFilter": {
+          "description": "A JSONPath query (RFC 9535) whose `$` is the flat list of the dashboard entries at any depth under `pathToFolder`.\nIt selects the entries to keep, and `selector` only reads their dashboards.\nOmitted, all entries are kept.",
+          "type": "string",
+          "examples": [
+            "$[?@.dashboardId == 'x7Gq']",
+            "$[?@.lastEditor == 'admin']",
+            "$[?@.lastEditTime >= '2026-11-01']",
+            "$[?search(@.metadata.name, '[Pp][Nn][Ll]')]",
+            "$[?@.pathToParentFolder[0] == '92i']"
+          ]
+        },
+        "selector": {
+          "description": "A JSONPath query (RFC 9535) whose `$` is the dashboard.\nIt selects the nodes to return from each dashboard, and the dashboards where it selects none are left out.\nOmitted, no dashboard is read.\n`getDashboardSchema` returns the schema of the dashboard.",
+          "type": "string",
+          "examples": [
+            "$.pages.*.content[?search(@.query.mdx, 'pnl\\\\.SUM')]",
+            "$.pages.*.content[?@.widgetKey == 'plotly-pie-chart']",
+            "$.pages.*.content.*.name"
+          ]
+        }
+      },
+      "required": [
+        "pathToFolder"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "PathToFolder": {
+          "description": "The path from the root to a folder: the ID of each folder on the way, ending with the ID of that folder.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PathSegment"
+          },
+          "examples": [
+            [],
+            [
+              "92i",
+              "1337"
+            ]
+          ]
+        },
+        "PathSegment": {
+          "type": "string",
+          "pattern": "^[^/]+$"
+        }
+      }
+    },
+    "execution": null,
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "dashboards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QueriedDashboardEntry"
+          }
+        }
+      },
+      "required": [
+        "dashboards"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "QueriedDashboardEntry": {
+          "type": "object",
+          "properties": {
+            "pathToParentFolder": {
+              "$ref": "#/$defs/PathToFolder"
+            },
+            "nodes": {
+              "description": "Present when `selector` is.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Node"
+              },
+              "minItems": 1
+            },
+            "dashboardId": {
+              "description": "`getDashboardUrl` returns the URL of the dashboard.",
+              "$ref": "#/$defs/PathSegment"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            "lastEditTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "readers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "canWrite": {
+              "type": "boolean"
+            },
+            "lastEditor": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pathToParentFolder",
+            "dashboardId",
+            "metadata",
+            "lastEditTime",
+            "owners",
+            "readers",
+            "canWrite",
+            "lastEditor"
+          ]
+        },
+        "PathToFolder": {
+          "description": "The path from the root to a folder: the ID of each folder on the way, ending with the ID of that folder.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PathSegment"
+          },
+          "examples": [
+            [],
+            [
+              "92i",
+              "1337"
+            ]
+          ]
+        },
+        "PathSegment": {
+          "type": "string",
+          "pattern": "^[^/]+$"
+        },
+        "Node": {
+          "type": "object",
+          "properties": {
+            "pointer": {
+              "description": "The JSON Pointer to the node in the dashboard, as in the JSON Patch that `updateDashboard` applies.",
+              "type": "string",
+              "format": "json-pointer"
+            },
+            "value": {}
+          },
+          "required": [
+            "pointer",
+            "value"
+          ]
+        }
+      }
+    },
+    "icons": null,
+    "annotations": {
+      "title": null,
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    },
+    "meta": null
+  },
+  {
+    "name": "findAutoExplainResults",
+    "title": null,
+    "description": "Lists the Auto-Explain analyses that have already run and that this user is allowed to see, each with the key identifying its result and the parameters it ran with. Call it with a search term to find the key of one particular analysis from any part of its parameters, such as a member being compared, the cube, the measure, the level, an MDX filter or a context value. Call it with no search term when the user asks what has been run, or which analyses are available. Pass a key it reports to getAutoExplainPagePayload to build the interactive page of that analysis, instead of running runAutoExplain again. An empty list means nothing matching has been run that this user may see.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "searchTerm": {
+          "type": "string",
+          "description": "Text to look for in the parameters of the analyses, matched anywhere and ignoring case. Omit it to list every analysis available to this user."
+        }
+      },
+      "required": []
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  },
+  {
+    "name": "discoverCube",
+    "title": null,
+    "description": "Reads the cube's structure and metadata: choose the part you want with `part`, and give the arguments that part names — the others are ignored. The parts:\n- CUBES (no argument): the names of the cubes you can query.\n- CUBE_CONTEXT (cubeName): the cube's business context, on top of its levels and measures.\n- ANALYSIS_GUIDANCE (no argument): how to make the best use of runMdxQuery.\n- CONTEXT_VALUES (cubeName): the context values of the cube, with their type, meaning and default; the description of one a query cannot set says so. A name holding a placeholder such as $hierarchy_name$ must be completed.\n- MEASURE_FOLDERS (cubeName): the measure folders.\n- MEASURES (cubeName, folder): the measures of one folder.\n- MEASURE_BY_NAME (cubeName, nameLookedFor): one measure, by name.\n- CALCULATED_MEASURES (cubeName): the calculated measures.\n- DIMENSIONS (cubeName): the dimensions.\n- HIERARCHIES (cubeName, dimension): the hierarchies of one dimension.\n- HIERARCHY_BY_NAME (cubeName, nameLookedFor): one hierarchy, by name.\n- LEVELS (cubeName, dimension): the levels of every hierarchy of one dimension.\n- LEVEL_BY_NAME (cubeName, nameLookedFor): one level, by name.\n- MEMBERS (cubeName, level): the members of one level, each with its full name path.\n- MEMBER_BY_NAME (cubeName, level, nameLookedFor): one member of a level, by name, with its full name path.\n- CALCULATED_MEMBERS (cubeName): the calculated members, on any dimension.\n- NAMED_SETS (cubeName): the named sets, usable as a level but not in filters.\n- KPIS (cubeName): the KPIs.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "part": {
+          "type": "string",
+          "enum": [
+            "CUBES",
+            "CUBE_CONTEXT",
+            "ANALYSIS_GUIDANCE",
+            "CONTEXT_VALUES",
+            "MEASURE_FOLDERS",
+            "MEASURES",
+            "MEASURE_BY_NAME",
+            "CALCULATED_MEASURES",
+            "DIMENSIONS",
+            "HIERARCHIES",
+            "HIERARCHY_BY_NAME",
+            "LEVELS",
+            "LEVEL_BY_NAME",
+            "MEMBERS",
+            "MEMBER_BY_NAME",
+            "CALCULATED_MEMBERS",
+            "NAMED_SETS",
+            "KPIS"
+          ],
+          "description": "Which part of the discovery to run."
+        },
+        "cubeName": {
+          "type": "string",
+          "description": "Name of the cube; every part but CUBES and ANALYSIS_GUIDANCE needs it."
+        },
+        "dimension": {
+          "type": "string",
+          "description": "Name of the dimension, for HIERARCHIES and LEVELS."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Name of the measure folder, for MEASURES."
+        },
+        "level": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "dim": {
+              "type": "string"
+            },
+            "hier": {
+              "type": "string"
+            },
+            "lvl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dim",
+            "hier",
+            "lvl"
+          ],
+          "description": "The level, for MEMBERS and MEMBER_BY_NAME: as LEVELS or LEVEL_BY_NAME returned it, or the lvl, hier and dim of one of its members.",
+          "additionalProperties": false
+        },
+        "nameLookedFor": {
+          "type": "string",
+          "description": "The name looked for, for MEASURE_BY_NAME, HIERARCHY_BY_NAME, LEVEL_BY_NAME and MEMBER_BY_NAME. The closest match is returned."
+        }
+      },
+      "required": [
+        "part"
+      ]
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  },
+  {
+    "name": "retrieveOneCalculatedMember",
+    "title": null,
+    "description": "Returns the full definition of one calculated member on a cube: its MDX expression, caption, folder and format string. Requires the member's exact unique name, so call discoverCube(part=CALCULATED_MEMBERS) first to discover what the cube has. Use a fully qualified MDX unique name.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cubeName": {
+          "type": "string",
+          "description": "Name of the cube holding the calculated member"
+        },
+        "uniqueName": {
+          "type": "string",
+          "description": "Exact unique MDX name of the existing member"
+        }
+      },
+      "required": [
+        "cubeName",
+        "uniqueName"
+      ]
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  },
+  {
+    "name": "removeAutoExplainResult",
+    "title": null,
+    "description": "Drops one stored Auto-Explain analysis, identified by its result key, so that it can no longer be listed or turned into a page. Call this ONLY when the user asks for an analysis to be removed, dropped or forgotten. Never call it to tidy up, to free room, or after showing a page: dropping a key the user may still ask the page for loses that analysis, and the only way back is to run it again. Use findAutoExplainResults first when the user describes the analysis instead of naming its key, and confirm with them which one they mean if more than one matches. Reports whether an analysis was dropped; nothing is dropped, and nothing fails, when the key names no analysis available to this user.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "resultKey": {
+          "type": "string",
+          "description": "Key of the Auto-Explain result to drop, as listed by findAutoExplainResults."
+        }
+      },
+      "required": [
+        "resultKey"
+      ]
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  },
+  {
+    "name": "runMdxQuery",
+    "title": null,
+    "description": "Run an MDX query against the Atoti server and return the result. Context values may be passed to tune how this single query is executed, for instance to raise its time limit; they apply to this query only and are discarded once it completes. Use discoverCube(part=CONTEXT_VALUES) to know which ones the cube accepts and what values they take.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "mdx": {
+          "type": "string",
+          "description": "Valid MDX query for the cube with existing measures and levels."
+        },
+        "contextValues": {
+          "type": "object",
+          "description": "Context values to apply to this query, as property name to value, for example {\"queriesTimeLimit\": \"120\"}. Omit when the cube defaults are fine."
+        }
+      },
+      "required": [
+        "mdx"
+      ]
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  },
+  {
+    "name": "runAutoExplain",
+    "title": null,
+    "description": "Run Auto-Explain on the given cube and measure to identify the members that contribute the most to the variation between the two compared members. Call this whenever the user asks to explain, break down, or understand the difference, variation, change, gap, delta, or evolution between two members of a level for a measure. Example phrasings that must trigger this tool: \"explain the difference between EUR and USD\", \"why did sales change from Q1 to Q2\", \"what is driving the gap between last year and this year\", \"break down the variation between France and Germany\". Returns a concise textual summary (and the contribution tables when requested), preceded by a line giving the key its full result was stored under, as resultKey=<key>. Report the summary to the user, not that key, and pass the key to getAutoExplainPagePayload afterwards if the user also wants the interactive explanatory page: that serves the very analysis this call ran, instead of running it a second time. All drilldown thresholds and limits use their configured defaults. Context values may be passed to tune how the analysis queries the cube, for instance to raise their time limit; use discoverCube(part=CONTEXT_VALUES) to know which ones the cube accepts and what values they take.",
+    "input_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "cubeName": {
+          "type": "string",
+          "description": "Name of the cube"
+        },
+        "measureToCompare": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "folder": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "folder",
+            "name"
+          ],
+          "description": "Measure whose variation is being explained.",
+          "additionalProperties": false
+        },
+        "membersToCompare": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dim": {
+                "type": "string"
+              },
+              "hier": {
+                "type": "string"
+              },
+              "lvl": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "dim",
+              "hier",
+              "lvl",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The two members to compare, belonging to the level to compare. Pass each one as the member discovery tool returned it, name path included."
+        },
+        "levelToCompare": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "dim": {
+              "type": "string"
+            },
+            "hier": {
+              "type": "string"
+            },
+            "lvl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dim",
+            "hier",
+            "lvl"
+          ],
+          "description": "Level to compare.",
+          "additionalProperties": false
+        },
+        "identifiedMembers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dim": {
+                "type": "string"
+              },
+              "hier": {
+                "type": "string"
+              },
+              "lvl": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "dim",
+              "hier",
+              "lvl",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Location to start the analysis from, as one member per hierarchy it restricts. Can be empty. A hierarchy can only be restricted to a single member."
+        },
+        "mdxFilterQuery": {
+          "type": "string",
+          "description": "MDX query with filters to apply"
+        },
+        "contributionTables": {
+          "type": "boolean",
+          "description": "Do the user wants to add contribution tables to final output"
+        },
+        "contextValues": {
+          "type": "object",
+          "description": "Context values applied to every query of the analysis, as property name to value, for example {\"queriesTimeLimit\": \"120\"}. Omit when the cube defaults are fine."
+        }
+      },
+      "required": [
+        "cubeName",
+        "measureToCompare",
+        "membersToCompare",
+        "levelToCompare",
+        "identifiedMembers",
+        "contributionTables"
+      ]
+    },
+    "execution": null,
+    "output_schema": null,
+    "icons": null,
+    "annotations": null,
+    "meta": null
+  }
+]

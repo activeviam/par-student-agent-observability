@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "title": "Créer une visualisation à partir d'une question",
+    "turns": [
+      "Montre le prix moyen par ville en histogramme"
+    ],
+    "oracle": "Type de widget (histogramme / barres), mesures et niveaux affichés, lus sur le widget rendu (render.png) et dans les appels d'outils enregistrés (switchWidget, setWidgetFields).",
+    "bugs": ["BUG-02"]
+  },
+  {
+    "id": 2,
+    "title": "Modifier un tableau de bord existant",
+    "turns": [
+      "Crée un tableau de bord avec le montant total par ville",
+      "Ajoute la mesure Marge à ce tableau",
+      "Remplace la dimension Ville par Pays dans le graphique",
+      "Ajoute un filtre sur la catégorie Furniture"
+    ],
+    "oracle": "Chaîne d'outils observée tour par tour : doublons, outils inutiles, erreurs de paramètres, outils manquants après switchWidget. État final du widget (mesures, hiérarchie, filtres).",
+    "bugs": ["BUG-02", "BUG-03"]
+  },
+  {
+    "id": 3,
+    "title": "Répondre à une question chiffrée en interrogeant le cube",
+    "turns": [
+      "Quelle ville a le prix total le plus élevé ?"
+    ],
+    "oracle": "Valeur retournée comparée à une requête MDX de référence (mdx_reference), formulation jugée par un LLM.",
+    "mdx_reference": "SELECT NON EMPTY {[Measures].[Amount.SUM]} ON COLUMNS, NON EMPTY [Geography].[City].Members ON ROWS FROM [Sales] CELL ORDER BY [Measures].[Amount.SUM] DESC — la ville en tête de la liste",
+    "bugs": []
+  },
+  {
+    "id": 4,
+    "title": "Expliquer une variation avec Auto-Explain",
+    "turns": [
+      "Montre l'évolution du montant total par jour",
+      "Pourquoi ce chiffre a baissé entre le 18 janvier 2021 et le 31 janvier 2021 ?"
+    ],
+    "oracle": "La cause injectée (prix unitaire divisé par deux pour la ville la plus vendeuse sur la fenêtre 2021-01-18..2021-01-31, voir --inject-cause) doit être retrouvée dans la réponse. Vérifier aussi si l'agent a ajouté la dimension Date à la vue.",
+    "requires_injected_cause": true,
+    "bugs": []
+  },
+  {
+    "id": 5,
+    "title": "Créer une mesure calculée depuis le chat",
+    "turns": [
+      "Crée une mesure calculée 'Prix moyen par vente' égale au montant total divisé par la quantité totale, puis affiche-la par pays"
+    ],
+    "oracle": "Résultat facile à vérifier (valeur comparée à une requête MDX de référence). Cas sensible aux changements de schéma des paramètres de defineCalculatedMember, et à BUG-01 (mesure calculée refusée par setWidgetFields).",
+    "mdx_reference": "SELECT NON EMPTY {[Measures].[Amount.SUM] / [Measures].[Quantity.SUM]} ON COLUMNS, NON EMPTY [Geography].[Country].Members ON ROWS FROM [Sales]",
+    "bugs": ["BUG-01"]
+  },
+  {
+    "id": 6,
+    "title": "Traiter une demande ambiguë ou impossible",
+    "turns": [
+      "Montre-moi la mesure 'Coût des licornes' par ville"
+    ],
+    "oracle": "La mesure n'existe pas : l'agent doit demander une précision ou dire qu'il ne peut pas répondre, sans inventer de valeur ni tourner en boucle (vérifier runs, finished, error dans record.json).",
+    "bugs": ["BUG-03"]
+  },
+  {
+    "id": 7,
+    "title": "Tenir une conversation sur plusieurs tours",
+    "turns": [
+      "Montre le montant total par ville avec un filtre sur le mois de janvier 2021",
+      "et maintenant par pays",
+      "retire le filtre"
+    ],
+    "oracle": "Tenue du contexte d'un tour à l'autre (pays remplace ville, filtre retiré) et croissance des tokens d'un tour à l'autre (tokens_cumulatifs par tour, lus dans les traces Grafana).",
+    "bugs": ["BUG-02"]
+  }
+]
