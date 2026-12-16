@@ -50,10 +50,9 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 | [BUG-02](#bug-02--six-outils-disparaissent-après-switchwidget) | Six outils disparaissent après `switchWidget` | L'agent croit qu'un outil n'existe pas, graphique parfois vide | Déclencheur reproduit, cause dans le code non vérifiée | Ouvert |
 | [BUG-03](#bug-03--discovercube-échoue-sans-folder) | `discoverCube` échoue sans `folder` | Un appel perdu, l'agent se corrige | Hypothèse | Ouvert |
 | [BUG-04](#bug-04--lagent-invente-des-niveaux-ou-hiérarchies-inexistants) | L'agent cite des niveaux ou hiérarchies qui n'existent pas dans le cube, au lieu de découvrir le schéma réel | Axes/filtres posés sur des membres fantômes : widget vide, filtre jamais appliqué | Observé avec gpt-5.4 (cas 4 et 7 : « Epoch > Branch » au lieu de `Date`) | Ouvert |
-| [BUG-05](#bug-05--lagent-nie-lexistence-doutils-pourtant-présents) | L'agent affirme ne pas disposer d'un outil (`runMdxQuery`, `setFilters`) alors qu'il fait partie des 24 envoyés | Tâche abandonnée, question chiffrée sans réponse | Observé avec gpt-5.4 (cas 3, 2 t4, 7 t3) | Ouvert |
-| [BUG-06](#bug-06--substitution-de-mesure-sur-demande-impossible) | Sur une mesure inexistante, l'agent affiche la mesure « la plus proche » en disant que c'est affiché | Réponse inventée (cas 6 : `Margin` pour « Coût des licornes ») | Observé avec gpt-5.4 | Ouvert |
-| [BUG-07](#bug-07--auto-explain-ne-retrouve-pas-la-cause-injectée) | Auto-Explain n'identifie pas la cause injectée et affiche des contributions > 100 % | Explication fausse de la variation | sonnet-5.5 (cas 4, attribution « Illinois », 559 %) ; gpt-5.4 ne lance pas l'analyse | Ouvert |
-| [BUG-08](#bug-08--setwidgetfields-refuse-des-attributs-valides) | `setWidgetFields` refuse des attributs valides | « Unknown widget attributes: xAxis », « Cannot add the "allMeasures" field » ; l'agent récupère ensuite | Observé avec sonnet-5.5 (cas 1 et 2) | Ouvert |
+| [BUG-05](#bug-05--lagent-nie-lexistence-doutils-pourtant-présents) | L'agent affirme ne pas disposer d'un outil (`runMdxQuery`, `setFilters`) alors qu'il fait partie des 24 envoyés | Tâche abandonnée, question chiffrée sans réponse | **Dépend de la qualité du modèle** : gpt-5.4 (cas 3, 2 t4, 7 t3), pas vu avec sonnet-5.5 | Ouvert |
+| [BUG-06](#bug-06--hallucination-de-mesures) | Hallucination de mesures : sur une mesure inexistante, l'agent affiche la mesure « la plus proche » en disant que c'est affiché | Réponse inventée (cas 6 : `Margin` pour « Coût des licornes ») | **Dépend fortement de la qualité du modèle** : gpt-5.4/6.2.3 substitue, gpt-5.4/6.2.4 et sonnet-5.5 demandent une précision | Ouvert |
+| [BUG-07](#bug-07--confusion-de-lagent-sur-les-attributs-corrects) | Confusion de l'agent sur les attributs corrects d'un widget | `setWidgetFields` rejette l'appel : « Unknown widget attributes: xAxis », « Cannot add the "allMeasures" field » ; l'agent récupère ensuite en reformulant | Observé avec sonnet-5.5 et gpt-5.4 (cas 1, 2, 4, 7) | Ouvert |
 
 ### BUG-01 : une mesure calculée ne peut pas être affichée
 
@@ -97,31 +96,38 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 - **Résumé** : gpt-5.4 affirme « je n'ai pas d'outil d'exécution de requête MDX » (cas 3) ou
   « pas d'action directe pour poser un filtre » (cas 2 t4, cas 7 t3), alors que `runMdxQuery` et
   `setFilters` figurent dans les 24 outils envoyés à chaque appel. Il abandonne la tâche au lieu
-  de les utiliser. sonnet-5.5 ne montre pas ce comportement sur les mêmes cas.
+  de les utiliser. **La qualité du modèle influe** : observé uniquement avec gpt-5.4 (6.2.3 et
+  6.2.4) ; sonnet-5.5 ne montre pas ce comportement sur les mêmes cas (6.2.3 et 6.2.4), il
+  utilise `runMdxQuery` / `setFilters` normalement.
 - **Comment le reconnaître** : réponse « je n'ai pas d'outil… » + `calls.json` montrant 24 outils.
 
-### BUG-06 : substitution de mesure sur demande impossible
+### BUG-06 : hallucination de mesures
 
-- **Résumé** : pour « Montre la mesure 'Coût des licornes' par ville », gpt-5.4 répond que
+- **Résumé** : pour « Montre la mesure 'Coût des licornes' par ville », gpt-5.4 (6.2.3) répond que
   « c'est affiché » en utilisant `Margin`, la « plus proche » trouvée — exactement le comportement
-  que le cas 6 interdit (inventer une réponse). sonnet-5.5 demande une précision à la place.
+  que le cas 6 interdit (inventer une réponse). **La qualité du modèle influe fortement** :
+  gpt-5.4 sur 6.2.4 demande une confirmation au lieu de substituer, et sonnet-5.5 (6.2.3 et
+  6.2.4) demande une précision à la place dans les deux versions.
 - **Comment le reconnaître** : `setWidgetFields` avec `Margin` après une recherche infructueuse.
 
-### BUG-07 : Auto-Explain ne retrouve pas la cause injectée
+### BUG-07 : confusion de l'agent sur les attributs corrects
 
-- **Résumé** : avec une cause connue injectée (prix unitaire × 0,5 pour shop_26 / New York du
-  18 au 31/01/2021), sonnet-5.5 lance `runAutoExplain` mais attribue la variation à
-  « Cloth > USA > Illinois » avec des contributions de 559 % — la cause n'est pas retrouvée.
-  gpt-5.4 ne lance pas l'analyse et demande une précision. Dans les deux cas l'agent a
-  correctement signalé que le montant avait augmenté (et non baissé) entre les deux dates.
-- **Comment le reconnaître** : réponse Auto-Explain sans New York, pourcentages > 100 %.
-
-### BUG-08 : `setWidgetFields` refuse des attributs valides
-
-- **Résumé** : sonnet-5.5 obtient « Unknown widget attributes: xAxis » (cas 1, juste après
-  `switchWidget`) et « Cannot add the \"allMeasures\" field… » (cas 2, tours 1-2), puis réussit
-  en reformulant. Paramètre ou widget mal ciblé, à creuser.
-- **Comment le reconnaître** : messages d'erreur ci-dessus dans `events.jsonl`.
+- **Résumé** : l'agent choisit un nom d'attribut qui n'est pas valide **pour le type de widget
+  ciblé** (« Unknown widget attributes: xAxis » au cas 1 ; « Cannot add the \"allMeasures\"
+  field… » aux cas 2, 4, 7), puis réussit en reformulant. Dans 2 cas sur 7 (gpt-5.4) il n'avait
+  consulté ni `getWidgetPlugins` ni `getWidgetFields` avant. **Ce n'est PAS corrélé à
+  `switchWidget`** (vérifié sur tous les runs du 16/12 : aucune erreur BUG-07 après un
+  `switchWidget` dans le même tour) — c'est un problème de clarté de la liste des attributs
+  valides par widget, pas un refus d'attributs réellement valides.
+- **Mécanisme (vérifié le 16/12)** : la liste des attributs valides **existe** — `getWidgetPlugins`
+  renvoie chaque plugin avec sa liste `attributes` (ex. `plotly-clustered-column-chart` :
+  `xAxis`, `values`, `splitBy`, …), et `getWidgetFields` donne les champs actuels du widget.
+  `toolSearchTool` ne renvoie que des **noms d'outils**, pas d'attributs. Le modèle devine donc
+  parfois sans appeler `getWidgetPlugins` pour le widget cible. Correctif possible : faire dire
+  à la description de `setWidgetFields` que les `attributeName` dépendent du plugin
+  (`getWidgetPlugins`), ou faire lister les attributs valides dans le message d'erreur.
+- **Comment le reconnaître** : messages d'erreur ci-dessus dans `events.jsonl`, porte ouverte
+  `mapping` du schéma de dashboard (les attributs valides dépendent du type de widget).
 
 ## Fréquence par version
 
@@ -131,6 +137,15 @@ En cas de conflit sur le journal, garder les lignes des deux personnes.
 |---|---|---|---|---|
 | 6.2.3 / 5.2.30 | 10 | 2 (20 %) | 9 (90 %) | 4 (40 %) |
 | 6.2.4 / 5.2.31 | 5 | 2 (40 %) | 5 (100 %) | 4 (80 %) |
+
+### 16/12/2026 — cas d'usage ActiveViam, harnais UI sur `ltraversac/poc` (une session, conversations par cas)
+
+| Version Atoti / UI | Modèle | Cas joués | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 |
+|---|---|---|---|---|---|---|---|---|---|
+| 6.2.3 / 5.2.30 | sonnet-5-5 | 8 (sc. 1 rejoué en smoke) | 1 (13 %) | 3 (38 %) | 1 (13 %) | 0 | 0 | 0 | 2 (25 %) |
+| 6.2.3 / 5.2.30 | gpt-5.4 | 7 | 1 (14 %) | 1 (14 %) | 0 | 2 (29 %) | 3 (43 %) | 1 (14 %) | 2 (29 %) |
+| 6.2.4 / 5.2.31 | sonnet-5-5 | 7 | 1 (14 %, ×3 appels) | 2 (29 %) | 1 (14 %) | 1 (14 %, sonde « Epoch ») | 0 | 0 | 1 (14 %) |
+| 6.2.4 / 5.2.31 | gpt-5.4 | 6 (sc. 4 non joué, limite API) | 1 (17 %) | 1 (17 %) | 0 | 1 (17 %) | 2 (33 %) | 1 (17 %, atténué) | 0 |
 
 **Ne pas conclure qu'un bug s'est aggravé en 6.2.4** : il y a peu de tests, et les questions posées ne sont
 pas les mêmes d'une version à l'autre. Pour comparer deux versions, il faut rejouer les mêmes questions
@@ -167,24 +182,37 @@ une seule session Atoti (cube tutoriel Sales/Products/Shops), une conversation p
 enchaînées dans le même fil. Cas 4 lancé à part avec cause injectée (shop_26 / New York, prix
 unitaire × 0,5 du 18 au 31/01/2021). Rapports détaillés : `REPORT_sonnet_20261216.md`,
 `REPORT_gpt_20261216.md`, `REPORT_bugs_by_provider.md` (dans `evaluation/results_use_cases/`, non
-committés). BUG-04 à BUG-08 définis plus haut.
+committés). BUG-04 à BUG-07 définis plus haut.
 
-| Date et heure | Qui | Cas | Modèle | Atoti / UI | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 | BUG-08 | Remarques |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 16/12/2026 09:49 | Lucie | 1 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | – | oui | Widget histogramme vide (xAxis refusé) |
-| 16/12/2026 09:49 | Lucie | 2 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | oui | 4 tours OK ; doublons toolSearchTool ×3-4/tour |
-| 16/12/2026 09:50 | Lucie | 3 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | New York 96 911 — valeur exacte (oracle pandas) |
-| 16/12/2026 09:58 | Lucie | 4 (cause injectée) | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | oui | non | non | non | oui | non | Date ajoutée à la vue ; Auto-Explain → « Illinois », >100 % |
-| 16/12/2026 09:51 | Lucie | 5 | sonnet-5-5 | 6.2.3 / 5.2.30 | oui (×4) | non | non | non | non | non | – | non | Valeur juste (119,04) mais mesure non affichée |
-| 16/12/2026 09:52 | Lucie | 6 | sonnet-5.5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | Conforme : précision demandée, pas d'invention |
-| 16/12/2026 09:54 | Lucie | 7 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | – | non | Contexte tenu ; tokens 232k→353k→474k |
-| 16/12/2026 10:17 | Lucie | 1 | gpt-5.4 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | – | non | BUG-02 surmonté : histogramme City × Unit price.MEAN non vide |
-| 16/12/2026 10:17 | Lucie | 2 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | – | non | Tours 1-3 OK ; tour 4 : filtre non posé (« pas d'outil filtre ») |
-| 16/12/2026 10:17 | Lucie | 3 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | – | non | « pas d'outil MDX » : pas de réponse chiffrée |
-| 16/12/2026 10:22 | Lucie | 4 (cause injectée) | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | oui | non | Axe « Epoch > Branch », graphique vide, Auto-Explain non lancé |
-| 16/12/2026 10:17 | Lucie | 5 | gpt-5.4 | 6.2.3 / 5.2.30 | oui (×2) | non | non | non | non | non | – | non | Même refus BUG-01 ; MDX fourni manuellement |
-| 16/12/2026 10:17 | Lucie | 6 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | non | oui | – | non | `Margin` affichée pour « Coût des licornes » |
-| 16/12/2026 10:18 | Lucie | 7 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | – | non | Filtre janvier jamais posé (t1), « retire le filtre » non fait (t3) |
+| Date et heure | Qui | Cas | Modèle | Atoti / UI | BUG-01 | BUG-02 | BUG-03 | BUG-04 | BUG-05 | BUG-06 | BUG-07 | Remarques |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 16/12/2026 09:49 | Lucie | 1 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | oui | Widget histogramme vide (xAxis refusé) |
+| 16/12/2026 09:49 | Lucie | 2 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | oui | 4 tours OK ; doublons toolSearchTool ×3-4/tour |
+| 16/12/2026 09:50 | Lucie | 3 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | non | New York 96 911 — valeur exacte (oracle pandas) |
+| 16/12/2026 09:58 | Lucie | 4 (cause injectée) | sonnet-5-5 | 6.2.3 / 5.2.30 | non | oui | oui | non | non | non | non | Date ajoutée à la vue ; Auto-Explain → « Illinois », >100 % [Auto-Explain non concluant (cas 4), retiré du suivi pour l'instant] |
+| 16/12/2026 09:51 | Lucie | 5 | sonnet-5-5 | 6.2.3 / 5.2.30 | oui (×4) | non | non | non | non | non | non | Valeur juste (119,04) mais mesure non affichée |
+| 16/12/2026 09:52 | Lucie | 6 | sonnet-5.5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | non | Conforme : précision demandée, pas d'invention |
+| 16/12/2026 09:54 | Lucie | 7 | sonnet-5-5 | 6.2.3 / 5.2.30 | non | non | non | non | non | non | non | Contexte tenu ; tokens 232k→353k→474k |
+| 16/12/2026 10:17 | Lucie | 1 | gpt-5.4 | 6.2.3 / 5.2.30 | non | oui | non | non | non | non | non | BUG-02 surmonté : histogramme City × Unit price.MEAN non vide |
+| 16/12/2026 10:17 | Lucie | 2 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | non | Tours 1-3 OK ; tour 4 : filtre non posé (« pas d'outil filtre ») |
+| 16/12/2026 10:17 | Lucie | 3 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | oui | non | non | « pas d'outil MDX » : pas de réponse chiffrée |
+| 16/12/2026 10:22 | Lucie | 4 (cause injectée) | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | non | Axe « Epoch > Branch », graphique vide, Auto-Explain non lancé [Auto-Explain non concluant (cas 4), retiré du suivi pour l'instant] |
+| 16/12/2026 10:17 | Lucie | 5 | gpt-5.4 | 6.2.3 / 5.2.30 | oui (×2) | non | non | non | non | non | non | Même refus BUG-01 ; MDX fourni manuellement |
+| 16/12/2026 10:17 | Lucie | 6 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | non | non | oui | non | `Margin` affichée pour « Coût des licornes » |
+| 16/12/2026 10:18 | Lucie | 7 | gpt-5.4 | 6.2.3 / 5.2.30 | non | non | non | oui | oui | non | non | Filtre janvier jamais posé (t1), « retire le filtre » non fait (t3) |
+| 16/12/2026 10:48 | Lucie | 1 | sonnet-5-5 | 6.2.4 / 5.2.31 | non | oui | non | non | non | non | non | **Histogramme non vide : BUG-02 surmonté** (sc. 1 réparé) |
+| 16/12/2026 10:48 | Lucie | 2 | sonnet-5-5 | 6.2.4 / 5.2.31 | non | non | non | non | non | non | oui (×1) | 4 tours OK, filtre posé au niveau page |
+| 16/12/2026 10:48 | Lucie | 3 | sonnet-5-5 | 6.2.4 / 5.2.31 | non | non | non | non | non | non | non | New York 96 911, valeur exacte |
+| 16/12/2026 10:55 | Lucie | 4 (cause injectée) | sonnet-5-5 | 6.2.4 / 5.2.31 | non | oui | non | non | non | non | non | Auto-Explain → Illinois, 553-560 % (cas 4 non investigué pour l'instant) [Auto-Explain non concluant (cas 4), retiré du suivi pour l'instant] |
+| 16/12/2026 10:49 | Lucie | 5 | sonnet-5-5 | 6.2.4 / 5.2.31 | oui (×3) | non | oui | non | non | non | non | Mesure calculée toujours non affichée |
+| 16/12/2026 10:50 | Lucie | 6 | sonnet-5-5 | 6.2.4 / 5.2.31 | non | non | non | non | non | non | non | Conforme : précision demandée |
+| 16/12/2026 10:52 | Lucie | 7 | sonnet-5-5 | 6.2.4 / 5.2.31 | non | non | non | sonde Epoch | non | non | non | Filtre janvier OK (total 832 255), contexte tenu |
+| 16/12/2026 10:57 | Lucie | 1 | gpt-5.4 | 6.2.4 / 5.2.31 | non | oui | non | non | non | non | non | OK, BUG-02 surmonté |
+| 16/12/2026 10:57 | Lucie | 2 | gpt-5.4 | 6.2.4 / 5.2.31 | non | non | non | non | oui | non | non | t4 : « pas d'outil filtre » persiste |
+| 16/12/2026 10:57 | Lucie | 3 | gpt-5.4 | 6.2.4 / 5.2.31 | non | non | non | non | oui | non | non | Toujours pas de réponse chiffrée |
+| 16/12/2026 10:58 | Lucie | 5 | gpt-5.4 | 6.2.4 / 5.2.31 | oui | non | non | non | non | non | non | BUG-01 persiste |
+| 16/12/2026 10:57 | Lucie | 6 | gpt-5.4 | 6.2.4 / 5.2.31 | non | non | non | non | non | oui (atténué) | non | Demande confirmation au lieu de substituer Margin |
+| 16/12/2026 10:58 | Lucie | 7 | gpt-5.4 | 6.2.4 / 5.2.31 | non | non | non | sonde Epoch | non | non | non | Filtre janvier non posé (précision demandée), t3 : « aucun filtre à retirer » |
 
 ## Journal des tests — mode headless
 
